@@ -42,8 +42,8 @@ Update this file in the same commit as the work.
 | APR-02 | Actions needing approval (configurable): new investment before note print, return overr… | M | R2 | Pending | |
 | APR-03 | Checker sees diff; approve / reject with reason; wallet: partial approve and flag | M | R2 | Pending | |
 | APR-04 | Approvals inbox with count; maker's "My requests" | M | R2 | Pending | |
-| AUD-01 | Log every create, update, delete, approval, login, export and view of sensitive data: w… | M | R1 | Pending | |
-| AUD-02 | Append-only; no edit or delete by anyone | M | R1 | Pending | |
+| AUD-01 | Log every create, update, delete, approval, login, export and view of sensitive data: w… | M | R1 | In progress | Entity create/update/delete and explicit actions done (FileApiTest, AuditLogAppendOnlyTest); login/export/view hooks come with their modules |
+| AUD-02 | Append-only; no edit or delete by anyone | M | R1 | Tested | AuditLogAppendOnlyTest (DB role + trigger) |
 | AUD-03 | Super Admin only; search by date, user, entity, action | M | R1 | Pending | |
 | EMP-01 | Super Admin creates employee: name, photo, mobile, email, role, reportsTo, joining date… | M | R1 | Pending | |
 | EMP-02 | Employee home: own details, salary, today's work | M | R1 | Pending | |
@@ -133,4 +133,5 @@ Each must have an automated test before its release.
 | Task | Status |
 | --- | --- |
 | Week 1 step 1: repo scaffolding, dev services, CI | Done |
-| Week 1 step 2: backend skeleton | Pending |
+| Week 1 step 2: backend skeleton (shared, V001, audit, files, OpenAPI, health) | Done – 40 tests |
+| Week 1 step 3: identity | Pending |

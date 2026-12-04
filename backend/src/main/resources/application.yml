@@ -1,0 +1,99 @@
+# Bhairavi API configuration. Secrets come from environment variables (infra/.env locally, SSM in production).
+spring:
+  application:
+    name: bhairavi-api
+  config:
+    # Local dev: reuse infra/.env when running from backend/ (ignored if missing; prod uses real env vars).
+    import: optional:file:../infra/.env[.properties]
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    # Runtime role: cannot UPDATE/DELETE audit_log.
+    url: jdbc:postgresql://${DB_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:bhairavi}
+    username: ${APP_DB_USER:bhairavi_app}
+    password: ${APP_DB_PASSWORD:app_dev_pw}
+    hikari:
+      maximum-pool-size: 10
+  flyway:
+    # Owner role runs migrations.
+    user: ${POSTGRES_OWNER_USER:bhairavi_owner}
+    password: ${POSTGRES_OWNER_PASSWORD:owner_dev_pw}
+    locations: classpath:db/migration
+    placeholders:
+      appDbUser: ${APP_DB_USER:bhairavi_app}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: false # created by Flyway V001
+  servlet:
+    multipart:
+      max-file-size: 6MB    # app limit is 5 MB (FILE_TOO_LARGE); this is the hard cut-off
+      max-request-size: 7MB
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework  # trust X-Forwarded-* from Caddy only; API is not exposed directly
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      base-path: /api
+      path-mapping:
+        health: health
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    path: /api/docs/openapi.json
+  swagger-ui:
+    path: /api/docs
+
+bhairavi:
+  files:
+    storage: ${FILES_STORAGE:LOCAL}
+    max-size: 5MB
+    link-ttl: 5m
+    local-dir: ${FILES_LOCAL_DIR:./data/files}
+    local-signing-key: ${FILES_LOCAL_SIGNING_KEY:}
+    s3-bucket: ${S3_BUCKET:}
+    s3-region: ${AWS_REGION:ap-south-1}
+
+logging:
+  level:
+    root: INFO
+    in.bhairavi: INFO
+  pattern:
+    correlation: "[%X{requestId:-}] "
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+logging:
+  structured:
+    format:
+      console: ecs
+springdoc:
+  swagger-ui:
+    enabled: false
