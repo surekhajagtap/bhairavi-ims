@@ -58,7 +58,7 @@ Update this file in the same commit as the work.
 | TASK-08 | Auto to-dos from events (payout due, maturity, birthday/anniversary, follow-up, approva… | M | R1/R2 | Pending | |
 | TASK-09 | Unfinished work rolls to next day as overdue | M | R1 | Pending | |
 | TASK-10 | Work board and monthly TAT report (% on time, average time, breaches) per person incl.… | M | R2 | Pending | |
-| ATT-01 | Super Admin sets office location (lat/long + radius), office in/out time, grace minutes… | M | R1 | Pending | |
+| ATT-01 | Super Admin sets office location (lat/long + radius), office in/out time, grace minutes… | M | R1 | In progress | Settings API done and tested (SettingsApiTest); used by attendance in week 4 |
 | ATT-02 | Android: Log in to office with GPS; outside radius rejected | M | R1 | Pending | |
 | ATT-03 | After office time + grace: marked Late; reason mandatory | M | R1 | Pending | |
 | ATT-04 | Outside-office to-do for the day allows login from that place; location and task stored | M | R1 | Pending | |
@@ -67,7 +67,7 @@ Update this file in the same commit as the work.
 | ATT-07 | Mandatory for all roles except Super Admin; monthly report | M | R1 | Pending | |
 | LV-01 | Apply leave: from, to, reason (no types or balances) | M | R2 | Pending | |
 | LV-02 | Manager, Admin or Super Admin approves / rejects; first action wins; employee notified | M | R2 | Pending | |
-| LV-03 | Holiday list maintained by Super Admin; leave and holidays excluded from absence and TAT | M | R1 | Pending | |
+| LV-03 | Holiday list maintained by Super Admin; leave and holidays excluded from absence and TAT | M | R1 | In progress | Holiday list API done and tested; exclusion from absence/TAT comes with attendance and tasks |
 | VIS-01 | Visitor entry: name, mobile, address, purpose, met with, amount discussed, remarks, pho… | M | R2 | Pending | |
 | VIS-02 | Follow-up date and owner creates to-do; outcome recorded | M | R2 | Pending | |
 | VIS-03 | Convert visitor to investor (prefill) | M | R2 | Pending | |
@@ -95,7 +95,7 @@ Update this file in the same commit as the work.
 | GST-06 | Payment status and outstanding list; posts to bill book and Tally export; monthly GST s… | M | R3 | Pending | |
 | NTF-01 | Channels: in-app bell, Android push, desktop browser pop-up, email; tap opens the item | M | R1 | Pending | |
 | NTF-02 | Events and recipients as in the Scope document (payout, maturity, notice, birthday, ann… | M | R1–R3 | Pending | |
-| NTF-03 | Super Admin sets lead time, morning time, email events; users set sound and channels; c… | M | R1 | Pending | |
+| NTF-03 | Super Admin sets lead time, morning time, email events; users set sound and channels; c… | M | R1 | In progress | Alert lead days and morning time settable (SettingsApiTest); user channel prefs in week 3 |
 | NTF-04 | No messages to investors | M | R1 | Pending | |
 | AI-01 | Bank statement extraction with Claude; result is a draft for human review | M | R3 | Pending | |
 | AI-02 | Mask Aadhaar, PAN, full account numbers before sending | M | R3 | Pending | |
@@ -135,4 +135,5 @@ Each must have an automated test before its release.
 | Week 1 step 1: repo scaffolding, dev services, CI | Done |
 | Week 1 step 2: backend skeleton (shared, V001, audit, files, OpenAPI, health) | Done – 40 tests |
 | Week 1 step 3: identity (AUTH-01..05, AUD-03) | Done – 68 backend tests |
-| Week 1 step 4: settings | Pending |
+| Week 1 step 4: settings (firm, office, alert times, holidays) | Done – 76 backend tests |
+| Week 1 step 5: web shell | Pending |
