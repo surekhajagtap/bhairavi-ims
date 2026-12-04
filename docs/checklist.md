@@ -8,7 +8,7 @@ Update this file in the same commit as the work.
 | AUTH-01 | Login with mobile/email + password; OTP on new device or outside office (OTP channel: e… | M | R1 | In progress | IdentityApiTest: password login by mobile/email, email OTP on new device, trusted devices. "Outside office" OTP trigger open (no definition yet) |
 | AUTH-02 | Roles: Super Admin, Admin, Manager, Employee; per-user menu rights (view/add/edit/delet… | M | R1 | Tested | IdentityApiTest + PermissionCatalogTest; permission list in docs/permissions.md awaiting owner OK |
 | AUTH-03 | Bulk apply menu rights to selected users | S | R1 | Tested | IdentityApiTest.bulkApplySetsTheSameRightsForSeveralUsers |
-| AUTH-04 | Session timeout after 30 min idle (web); refresh token on mobile | M | R1 | In progress | Server: 15-min JWT, rotating refresh, 30-min web idle timeout (tested). Web idle logout UI in step 5 |
+| AUTH-04 | Session timeout after 30 min idle (web); refresh token on mobile | M | R1 | In progress | Server: 15-min JWT, rotating refresh, 30-min web idle timeout (IdentityApiTest). Web: idle logout after 30 min without input, token refresh while active (web idle.test.tsx, client.test.ts). Mobile in step 6 |
 | AUTH-05 | Super Admin can deactivate a user; deactivated users cannot log in | M | R1 | Tested | IdentityApiTest.deactivatedUserCannotLogInOrRefresh |
 | INVR-01 | Create investor: name (EN + MR), mobile, email, address, DOB, wedding anniversary, Aadh… | M | R1 | Pending | |
 | INVR-02 | Duplicate warning on mobile or PAN | M | R1 | Pending | |
@@ -136,4 +136,4 @@ Each must have an automated test before its release.
 | Week 1 step 2: backend skeleton (shared, V001, audit, files, OpenAPI, health) | Done – 40 tests |
 | Week 1 step 3: identity (AUTH-01..05, AUD-03) | Done – 68 backend tests |
 | Week 1 step 4: settings (firm, office, alert times, holidays) | Done – 76 backend tests |
-| Week 1 step 5: web shell | Pending |
+| Week 1 step 5: web shell | Done – 34 web tests; live check: owner login + OTP, create employee, limit rights, employee sees only Home + Investors, activity log |

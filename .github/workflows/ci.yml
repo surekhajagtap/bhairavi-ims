@@ -57,6 +57,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter api-client typecheck
       - run: pnpm --filter web lint
       - run: pnpm --filter web test
       - run: pnpm --filter web build

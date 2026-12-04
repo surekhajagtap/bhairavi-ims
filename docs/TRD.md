@@ -396,6 +396,7 @@ The build follows the three releases; each week ends with something runnable on 
 | D9 | Claude Haiku 5.5 default, Sonnet 5.5 for statements | Cost under ₹300/month |
 | D10 | Approvals behind feature flags | R1 flows ship without approvals, switched on in R2 |
 | D11 | Spring Boot 4.x + Spring Modulith 2.x instead of 3.x (ADR-001, 4 Dec 2026) | Spring Boot 3.x open-source support ended 30 Jun 2026 |
+| D12 | API client: openapi-typescript + openapi-fetch (ADR-002, 4 Dec 2026) | Types-only generation, same client on web and mobile, no Java codegen |
 
 **Risks**
 
