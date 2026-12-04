@@ -38,7 +38,7 @@ One repository, three apps (API, web, mobile) sharing generated API types; one S
 
 | Layer | Choice | Why |
 | --- | --- | --- |
-| Language / runtime | Java 21 (Temurin), Spring Boot 3.x (latest stable), Maven | Decided; LTS; virtual threads available |
+| Language / runtime | Java 21 (Temurin), Spring Boot 4.x (latest stable), Maven | Decided; LTS; virtual threads available; Boot 4 per D11 / ADR-001 |
 | Module boundaries | Spring Modulith (package-per-module, verified in tests) | Clean modules without microservice overhead |
 | Persistence | PostgreSQL 16, Spring Data JPA (Hibernate), Flyway migrations | Decided DB; versioned schema |
 | Security | Spring Security, JWT (access + rotating refresh), BCrypt | Stateless API for web and mobile |
@@ -395,6 +395,7 @@ The build follows the three releases; each week ends with something runnable on 
 | D8 | Files in S3, DB on server with nightly dumps to S3 | Server rebuildable; cheap |
 | D9 | Claude Haiku 5.5 default, Sonnet 5.5 for statements | Cost under ₹300/month |
 | D10 | Approvals behind feature flags | R1 flows ship without approvals, switched on in R2 |
+| D11 | Spring Boot 4.x + Spring Modulith 2.x instead of 3.x (ADR-001, 4 Dec 2026) | Spring Boot 3.x open-source support ended 30 Jun 2026 |
 
 **Risks**
 

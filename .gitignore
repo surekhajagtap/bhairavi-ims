@@ -1,0 +1,45 @@
+# Secrets – never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+firebase-service-account*.json
+google-services.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+
+# Node / pnpm
+node_modules/
+.pnpm-store/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+
+# Java / Maven
+backend/target/
+!backend/.mvn/wrapper/maven-wrapper.jar
+*.class
+hs_err_pid*
+
+# Expo / React Native
+mobile/.expo/
+mobile/android/
+mobile/ios/
+mobile/web-build/
+*.apk
+*.aab
+
+# Local data
+infra/data/
+*.log

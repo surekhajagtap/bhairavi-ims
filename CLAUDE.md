@@ -19,7 +19,7 @@ The PRD/TRD are the source of truth. If code and docs disagree, stop and ask.
 Anything not in the current release goes to a later one. Do not build ahead.
 
 ## Tech stack
-- Backend: Java 21, Spring Boot 3, Maven, Spring Modulith, Spring Data JPA, Flyway, PostgreSQL 16,
+- Backend: Java 21, Spring Boot 4 (ADR-001), Maven, Spring Modulith 2, Spring Data JPA, Flyway, PostgreSQL 16,
   Spring Security (JWT access 15 min + rotating refresh), MapStruct, springdoc-openapi, ShedLock,
   Apache POI, PDFBox, Thymeleaf + Gotenberg (PDF), Firebase Admin (FCM), web-push (VAPID),
   Spring Mail, AWS SDK v2 (S3), Anthropic Java SDK.
