@@ -42,6 +42,11 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
 
 server:
   port: ${SERVER_PORT:8080}
@@ -61,6 +66,9 @@ management:
   endpoint:
     health:
       show-details: never
+  health:
+    mail:
+      enabled: false # SMTP outages must not mark the API down; mail is retried by the outbox
 
 springdoc:
   api-docs:
@@ -69,6 +77,23 @@ springdoc:
     path: /api/docs
 
 bhairavi:
+  web-origin: ${WEB_ORIGIN:http://localhost:5173}
+  identity:
+    jwt-secret: ${JWT_SECRET:}
+    access-token-ttl: 15m       # NFR-03
+    web-refresh-ttl: 30d
+    mobile-refresh-ttl: 90d
+    web-idle-timeout: 30m       # AUTH-04
+    otp-ttl: 5m
+    login-attempts: 5           # NFR-03: 5 tries / 15 min
+    login-window: 15m
+    secure-cookies: ${SECURE_COOKIES:true}
+    mail-from: ${MAIL_FROM:no-reply@localhost}
+    seed:
+      name: ${SEED_SUPERADMIN_NAME:}
+      email: ${SEED_SUPERADMIN_EMAIL:}
+      mobile: ${SEED_SUPERADMIN_MOBILE:}
+      password: ${SEED_SUPERADMIN_PASSWORD:}
   files:
     storage: ${FILES_STORAGE:LOCAL}
     max-size: 5MB

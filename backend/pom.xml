@@ -23,6 +23,7 @@
         <springdoc.version>3.2.1</springdoc.version>
         <aws-sdk.version>2.59.16</aws-sdk.version>
         <shedlock.version>7.12.0</shedlock.version>
+        <bucket4j.version>8.23.0</bucket4j.version>
     </properties>
 
     <dependencyManagement>
@@ -57,6 +58,19 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.bucket4j</groupId>
+            <artifactId>bucket4j_jdk17-core</artifactId>
+            <version>${bucket4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

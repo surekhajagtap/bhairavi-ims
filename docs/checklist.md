@@ -5,11 +5,11 @@ Update this file in the same commit as the work.
 
 | ID | Requirement | P | Rel | Status | Tests / notes |
 | --- | --- | --- | --- | --- | --- |
-| AUTH-01 | Login with mobile/email + password; OTP on new device or outside office (OTP channel: e… | M | R1 | Pending | |
-| AUTH-02 | Roles: Super Admin, Admin, Manager, Employee; per-user menu rights (view/add/edit/delet… | M | R1 | Pending | |
-| AUTH-03 | Bulk apply menu rights to selected users | S | R1 | Pending | |
-| AUTH-04 | Session timeout after 30 min idle (web); refresh token on mobile | M | R1 | Pending | |
-| AUTH-05 | Super Admin can deactivate a user; deactivated users cannot log in | M | R1 | Pending | |
+| AUTH-01 | Login with mobile/email + password; OTP on new device or outside office (OTP channel: e… | M | R1 | In progress | IdentityApiTest: password login by mobile/email, email OTP on new device, trusted devices. "Outside office" OTP trigger open (no definition yet) |
+| AUTH-02 | Roles: Super Admin, Admin, Manager, Employee; per-user menu rights (view/add/edit/delet… | M | R1 | Tested | IdentityApiTest + PermissionCatalogTest; permission list in docs/permissions.md awaiting owner OK |
+| AUTH-03 | Bulk apply menu rights to selected users | S | R1 | Tested | IdentityApiTest.bulkApplySetsTheSameRightsForSeveralUsers |
+| AUTH-04 | Session timeout after 30 min idle (web); refresh token on mobile | M | R1 | In progress | Server: 15-min JWT, rotating refresh, 30-min web idle timeout (tested). Web idle logout UI in step 5 |
+| AUTH-05 | Super Admin can deactivate a user; deactivated users cannot log in | M | R1 | Tested | IdentityApiTest.deactivatedUserCannotLogInOrRefresh |
 | INVR-01 | Create investor: name (EN + MR), mobile, email, address, DOB, wedding anniversary, Aadh… | M | R1 | Pending | |
 | INVR-02 | Duplicate warning on mobile or PAN | M | R1 | Pending | |
 | INVR-03 | Upload documents (PDF/JPG/PNG, max 5 MB each) tagged by type; keep versions | M | R1 | Pending | |
@@ -44,7 +44,7 @@ Update this file in the same commit as the work.
 | APR-04 | Approvals inbox with count; maker's "My requests" | M | R2 | Pending | |
 | AUD-01 | Log every create, update, delete, approval, login, export and view of sensitive data: w… | M | R1 | In progress | Entity create/update/delete and explicit actions done (FileApiTest, AuditLogAppendOnlyTest); login/export/view hooks come with their modules |
 | AUD-02 | Append-only; no edit or delete by anyone | M | R1 | Tested | AuditLogAppendOnlyTest (DB role + trigger) |
-| AUD-03 | Super Admin only; search by date, user, entity, action | M | R1 | Pending | |
+| AUD-03 | Super Admin only; search by date, user, entity, action | M | R1 | Tested | IdentityApiTest.superAdminSearchesTheActivityLog |
 | EMP-01 | Super Admin creates employee: name, photo, mobile, email, role, reportsTo, joining date… | M | R1 | Pending | |
 | EMP-02 | Employee home: own details, salary, today's work | M | R1 | Pending | |
 | EMP-03 | Admin list of employees with salary | M | R1 | Pending | |
@@ -134,4 +134,5 @@ Each must have an automated test before its release.
 | --- | --- |
 | Week 1 step 1: repo scaffolding, dev services, CI | Done |
 | Week 1 step 2: backend skeleton (shared, V001, audit, files, OpenAPI, health) | Done – 40 tests |
-| Week 1 step 3: identity | Pending |
+| Week 1 step 3: identity (AUTH-01..05, AUD-03) | Done – 68 backend tests |
+| Week 1 step 4: settings | Pending |
