@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Bhairavi Staff",
+    "slug": "bhairavi-staff",
+    "scheme": "bhairavi",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["android"],
+    "android": {
+      "package": "in.bhairavi.app",
+      "softwareKeyboardLayoutMode": "pan"
+    },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

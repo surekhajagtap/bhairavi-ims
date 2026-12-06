@@ -1,5 +1,7 @@
 import { createApiClient, unwrap, type Middleware, type Schemas } from '@bhairavi/api-client';
 
+import { randomUuid } from '../lib/uuid';
+
 import { session } from './session';
 
 export { unwrap };
@@ -47,7 +49,7 @@ const authMiddleware: Middleware = {
     if (token && !AUTH_PATHS.includes(schemaPath)) {
       request.headers.set('Authorization', `Bearer ${token}`);
     }
-    request.headers.set('X-Request-Id', crypto.randomUUID());
+    request.headers.set('X-Request-Id', randomUuid());
     pending.set(request, request.clone());
     return request;
   },

@@ -1,5 +1,7 @@
 import type { Schemas } from '@bhairavi/api-client';
 
+import { randomUuid } from '../lib/uuid';
+
 export type LoginResponse = Schemas['LoginResponse'];
 export type Me = Schemas['MeView'];
 
@@ -35,7 +37,7 @@ const DEVICE_KEY = 'bh.deviceId';
 export function deviceId(): string {
   let id = localStorage.getItem(DEVICE_KEY);
   if (!id) {
-    id = crypto.randomUUID();
+    id = randomUuid();
     localStorage.setItem(DEVICE_KEY, id);
   }
   return id;
