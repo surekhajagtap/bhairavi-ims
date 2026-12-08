@@ -69,12 +69,19 @@ const authMiddleware: Middleware = {
 // Absolute base URL: the API is served from the same origin (Vite proxy in dev, Caddy in production).
 export const api = createApiClient({ baseUrl: window.location.origin, middleware: [authMiddleware] });
 
-/** Bearer-authenticated multipart upload (openapi-fetch does not type multipart bodies well). */
-export async function uploadFile(file: File): Promise<Schemas['FileInfo']> {
+/**
+ * Bearer-authenticated multipart upload (openapi-fetch does not type multipart bodies well). By default to
+ * POST /api/v1/files; feature endpoints (e.g. investor documents) pass their own path and form fields.
+ */
+export async function uploadFile(
+  file: File,
+  options: { path?: string; fields?: Record<string, string> } = {},
+): Promise<Schemas['FileInfo']> {
   const send = () => {
     const form = new FormData();
     form.append('file', file);
-    return fetch('/api/v1/files', {
+    Object.entries(options.fields ?? {}).forEach(([k, v]) => form.append(k, v));
+    return fetch(options.path ?? '/api/v1/files', {
       method: 'POST',
       credentials: 'include',
       headers: { Authorization: `Bearer ${session.getAccessToken() ?? ''}` },
@@ -86,4 +93,24 @@ export async function uploadFile(file: File): Promise<Schemas['FileInfo']> {
     res = await send();
   }
   return unwrap(Promise.resolve({ data: res.ok ? await res.json() : undefined, error: res.ok ? undefined : await res.json().catch(() => ({})), response: res }));
+}
+
+/** Downloads a file from the API with the access token (e.g. the Excel cheque register) and saves it. */
+export async function downloadFile(path: string, fallbackName: string): Promise<void> {
+  const send = () =>
+    fetch(path, { credentials: 'include', headers: { Authorization: `Bearer ${session.getAccessToken() ?? ''}` } });
+  let res = await send();
+  if (res.status === 401 && (await refreshAccessToken())) {
+    res = await send();
+  }
+  if (!res.ok) {
+    await unwrap(Promise.resolve({ data: undefined, error: await res.json().catch(() => ({})), response: res }));
+  }
+  const name = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

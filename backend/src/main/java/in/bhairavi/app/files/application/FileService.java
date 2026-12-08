@@ -7,10 +7,14 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import in.bhairavi.app.files.FileAccessPolicy;
 import in.bhairavi.app.files.FileInfo;
 import in.bhairavi.app.files.FileLink;
 import in.bhairavi.app.files.FilesFacade;
@@ -21,8 +25,10 @@ import in.bhairavi.app.files.infra.FilesProperties;
 import in.bhairavi.app.files.infra.StoredFileRepository;
 import in.bhairavi.app.shared.error.ApiException;
 import in.bhairavi.app.shared.id.UuidV7;
+import in.bhairavi.app.shared.security.CurrentUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,8 +51,13 @@ public class FileService implements FilesFacade {
     private final FileStorage storage;
     private final FilesProperties props;
     private final Clock clock;
+    /** Looked up on first use: policies (e.g. investor) depend on this service themselves. */
+    private final ObjectProvider<FileAccessPolicy> policyBeans;
+    private volatile Map<String, FileAccessPolicy> policies;
 
-    FileService(StoredFileRepository repository, FileStorage storage, FilesProperties props, Clock clock) {
+    FileService(StoredFileRepository repository, FileStorage storage, FilesProperties props, Clock clock,
+            ObjectProvider<FileAccessPolicy> policyBeans) {
+        this.policyBeans = policyBeans;
         this.repository = repository;
         this.storage = storage;
         this.props = props;
@@ -90,6 +101,28 @@ public class FileService implements FilesFacade {
     }
 
     @Override
+    @Transactional
+    public FileInfo uploadFor(MultipartFile file, String entityType, UUID entityId, String docType) {
+        return upload(file, entityType, entityId, docType);
+    }
+
+    @Override
+    @Transactional
+    public void deleteFor(String entityType, UUID entityId, UUID fileId) {
+        StoredFile f = repository.findActive(fileId)
+                .filter(x -> entityType.equals(x.getEntityType()) && entityId.equals(x.getEntityId()))
+                .orElseThrow(() -> ApiException.notFound(FILE_NOT_FOUND, "File not found."));
+        f.markDeleted(clock.instant());
+        log.info("Soft-deleted file {} of {} {}", f.getId(), entityType, entityId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<FileInfo> listFor(String entityType, UUID entityId) {
+        return repository.findForEntity(entityType, entityId).stream().map(FileService::toInfo).toList();
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Optional<FileInfo> find(UUID fileId) {
         return repository.findActive(fileId).map(FileService::toInfo);
@@ -99,10 +132,23 @@ public class FileService implements FilesFacade {
     @Transactional(readOnly = true)
     public FileLink downloadLink(UUID fileId) {
         StoredFile f = repository.findActive(fileId)
+                .filter(this::callerMayOpen)
                 .orElseThrow(() -> ApiException.notFound(FILE_NOT_FOUND, "File not found."));
         Instant expiresAt = clock.instant().plus(props.linkTtl());
         return new FileLink(storage.downloadUrl(f.getId(), f.getStorageKey(), f.getFileName(), f.getMime(), expiresAt),
                 expiresAt);
+    }
+
+    /** Out-of-scope files look "not found", like the records they belong to. System calls (no user) may open all. */
+    private boolean callerMayOpen(StoredFile f) {
+        if (policies == null) {
+            policies = policyBeans.orderedStream().collect(Collectors.toMap(FileAccessPolicy::entityType, p -> p));
+        }
+        FileAccessPolicy policy = f.getEntityType() == null ? null : policies.get(f.getEntityType());
+        if (policy == null) {
+            return true;
+        }
+        return CurrentUser.get().map(u -> policy.canView(u, f.getEntityId())).orElse(true);
     }
 
     private static byte[] bytes(MultipartFile file) {

@@ -102,6 +102,11 @@ bhairavi:
     local-signing-key: ${FILES_LOCAL_SIGNING_KEY:}
     s3-bucket: ${S3_BUCKET:}
     s3-region: ${AWS_REGION:ap-south-1}
+  pii:
+    encryption-key: ${PII_ENCRYPTION_KEY:}   # required in prod; ADR-003
+  numbering:
+    # Start of a series when its year is first used (INVT-04), e.g. MOIN-2026: 28 after paper note MOIN027/2026.
+    start: {}
 
 logging:
   level:

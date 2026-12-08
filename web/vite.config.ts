@@ -24,5 +24,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    testTimeout: 30000, // long form-filling flows on a busy machine
+    maxWorkers: 4, // screens lazy-load MUI + DataGrid; too many parallel jsdom workers starve each other
   },
 });

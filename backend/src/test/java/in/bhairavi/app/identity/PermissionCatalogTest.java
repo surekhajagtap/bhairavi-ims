@@ -30,7 +30,7 @@ class PermissionCatalogTest {
 
     @Test
     void onlyAdminAndSuperAdminOverrideReturnsManageChequeBooksAndSeePii() {
-        for (String code : new String[] {PermissionCatalog.INVESTMENT_OVERRIDE_RETURN, PermissionCatalog.CHEQUE_MANAGE,
+        for (String code : new String[] {PermissionCatalog.INVESTMENT_OVERRIDE_RETURN, PermissionCatalog.INVESTMENT_ACTIVATE, PermissionCatalog.CHEQUE_MANAGE,
                 PermissionCatalog.PII_VIEW}) {
             assertThat(PermissionCatalog.grant(Role.ADMIN, code)).isPresent();
             assertThat(PermissionCatalog.grant(Role.MANAGER, code)).isEmpty();

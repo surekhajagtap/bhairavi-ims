@@ -55,6 +55,9 @@ public final class PermissionCatalog {
     public static final String INVESTMENT_DELETE = def("INVESTMENT:DELETE", "Investments", "Cancel investments", false);
     public static final String INVESTMENT_OVERRIDE_RETURN = def("INVESTMENT:OVERRIDE_RETURN", "Investments",
             "Change calculated return", false);
+    /** Owner, 7 Dec 2026: staff investments need Admin / Super Admin approval; they activate their own directly. */
+    public static final String INVESTMENT_ACTIVATE = def("INVESTMENT:ACTIVATE", "Investments",
+            "Approve / activate investments", false);
     // --- Payouts (PAY) ---
     public static final String PAYOUT_VIEW = def("PAYOUT:VIEW", "Payouts", "See payouts", true);
     public static final String PAYOUT_MARK_PAID = def("PAYOUT:MARK_PAID", "Payouts", "Mark payouts paid", false);
@@ -102,6 +105,7 @@ public final class PermissionCatalog {
         grant(Role.ADMIN, EMPLOYEE_EDIT, ALL, false);
         all(Role.ADMIN, ALL, true, INVESTOR_VIEW, INVESTOR_CREATE, INVESTOR_EDIT, INVESTOR_DELETE,
                 INVESTMENT_VIEW, INVESTMENT_CREATE, INVESTMENT_EDIT, INVESTMENT_DELETE, INVESTMENT_OVERRIDE_RETURN,
+                INVESTMENT_ACTIVATE,
                 PAYOUT_VIEW, PAYOUT_MARK_PAID,
                 CHEQUE_VIEW, CHEQUE_MANAGE, CHEQUE_ISSUE, CHEQUE_EDIT, CHEQUE_EXPORT,
                 TASK_VIEW, TASK_CREATE, TASK_ASSIGN, TASK_EDIT,

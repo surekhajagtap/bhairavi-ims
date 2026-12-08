@@ -105,6 +105,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/investors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Investors in my scope, newest first; q searches name, customer no. and mobile */
+        get: operations["list_1"];
+        put?: never;
+        /** Create an investor (INVR-01); response lists possible duplicates (INVR-02) */
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investors/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Documents of an investor, every version (INVR-03, INVR-06) */
+        get: operations["documents"];
+        put?: never;
+        /** Upload a document (PDF/JPG/PNG, max 5 MB) as the next version of its type (INVR-03) */
+        post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Investments in my scope, newest first; filter by status or investor */
+        get: operations["list_2"];
+        put?: never;
+        /** Create an investment as a draft (INVT-01) */
+        post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investments/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a draft to Admin / Super Admin for approval */
+        post: operations["submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investments/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject with a reason; the investment goes back to draft */
+        post: operations["reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investments/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve, or activate a draft directly; takes the Ref. No. (INVT-04) */
+        post: operations["activate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investments/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calculate payout, schedule and maturity without saving (INVT-02 live preview) */
+        post: operations["preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/holidays": {
         parameters: {
             query?: never;
@@ -132,7 +254,93 @@ export interface paths {
         get?: never;
         put?: never;
         /** Upload a PDF, JPG or PNG (max 5 MB); returns the file id */
-        post: operations["upload"];
+        post: operations["upload_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cheque-leaves/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change status with a remark: not present, cancelled, stop required, stopped (CHQ-05) */
+        post: operations["status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cheque-leaves/{id}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a cheque (CHQ-03); a leaf can be issued only once (CHQ-04, 409 CHEQUE_ALREADY_ISSUED) */
+        post: operations["issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cheque-leaves/{id}/colour": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set the row colour (green / red / none) used on screen and in Excel (CHQ-05) */
+        post: operations["colour"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cheque-books": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cheque books with unused-leaf counts and the low-leaves warning (CHQ-02, CHQ-08) */
+        get: operations["books"];
+        put?: never;
+        /** Add a cheque book from first to last number; one leaf per number (CHQ-02) */
+        post: operations["createBook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bank-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bank accounts (CHQ-01); account numbers masked without PII:VIEW */
+        get: operations["accounts"];
+        put?: never;
+        post: operations["createAccount"];
         delete?: never;
         options?: never;
         head?: never;
@@ -224,6 +432,75 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/api/v1/investors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One investor; Aadhaar/PAN/account masked unless PII:VIEW (INVR-05) */
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update an investor (all fields; omit aadhaar/pan/bankAccount to keep them) */
+        patch: operations["update_1"];
+        trace?: never;
+    };
+    "/api/v1/investments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a draft's terms */
+        patch: operations["update_2"];
+        trace?: never;
+    };
+    "/api/v1/investments/{id}/payout-amount": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the calculated amount (per period, or fixed-term maturity) with a reason (INVT-03) */
+        patch: operations["overrideAmount"];
+        trace?: never;
+    };
+    "/api/v1/bank-accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change bank, branch, IFSC or mark inactive (the account number cannot change) */
+        patch: operations["updateAccount"];
+        trace?: never;
+    };
     "/api/v1/permissions/catalog": {
         parameters: {
             query?: never;
@@ -258,6 +535,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/investors/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Possible duplicates by mobile or PAN (INVR-02), across all investors */
+        get: operations["duplicates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/{id}/url": {
         parameters: {
             query?: never;
@@ -267,6 +561,57 @@ export interface paths {
         };
         /** Short-lived download link (5 minutes) */
         get: operations["url"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cheque-leaves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cheque leaves, by cheque number; filter by book, account, status or search issued-to / number */
+        get: operations["leaves"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cheque-leaves/export.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Excel register in the client's format (CHQ-07) */
+        get: operations["export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cheque-leaves/available": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unused cheques that can be chosen as an investment's security cheque (INVT-05) */
+        get: operations["available"];
         put?: never;
         post?: never;
         delete?: never;
@@ -287,6 +632,23 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investors/{id}/documents/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a document (soft delete, kept in the activity log); the previous version becomes current */
+        delete: operations["deleteDocument"];
         options?: never;
         head?: never;
         patch?: never;
@@ -429,17 +791,73 @@ export interface components {
             /** Format: int32 */
             updated?: number;
         };
-        HolidayRequest: {
+        /** @description Investor fields. On update, aadhaar / pan / bankAccount: omit (null) to keep the stored value, empty string to clear it. */
+        InvestorRequest: {
+            nameEn: string;
+            nameMr?: string;
+            mobile: string;
+            /** Format: email */
+            email?: string;
+            address?: string;
             /** Format: date */
-            date: string;
-            name: string;
+            dob?: string;
+            /** Format: date */
+            anniversary?: string;
+            aadhaar?: string;
+            pan?: string;
+            bankAccount?: string;
+            ifsc?: string;
+            upiId?: string;
+            nominees?: components["schemas"]["NomineeDto"][];
         };
-        HolidayResponse: {
+        NomineeDto: {
+            name: string;
+            relation: string;
+            mobile?: string;
+            /** Format: int32 */
+            sharePercent?: number;
+        };
+        DuplicateDto: {
             /** Format: uuid */
             id?: string;
+            customerNo?: string;
+            nameEn?: string;
+            matchedOn?: string[];
+        };
+        /** @description aadhaar / pan / bankAccount are masked unless the caller holds PII:VIEW (piiVisible). */
+        InvestorResponse: {
+            /** Format: uuid */
+            id?: string;
+            customerNo?: string;
+            nameEn?: string;
+            nameMr?: string;
+            mobile?: string;
+            email?: string;
+            address?: string;
             /** Format: date */
-            date?: string;
-            name?: string;
+            dob?: string;
+            /** Format: date */
+            anniversary?: string;
+            aadhaar?: string;
+            pan?: string;
+            bankAccount?: string;
+            ifsc?: string;
+            upiId?: string;
+            nominees?: components["schemas"]["NomineeDto"][];
+            piiVisible?: boolean;
+            /** Format: uuid */
+            createdBy?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        /** @description Saved investor and a duplicate warning (other investors with the same mobile or PAN). */
+        SavedResponse: {
+            investor?: components["schemas"]["InvestorResponse"];
+            duplicates?: components["schemas"]["DuplicateDto"][];
         };
         FileInfo: {
             /** Format: uuid */
@@ -456,6 +874,276 @@ export interface components {
             docVersion?: number;
             /** Format: date-time */
             createdAt?: string;
+        };
+        InvestmentRequest: {
+            /** Format: uuid */
+            investorId: string;
+            terms: components["schemas"]["TermsRequest"];
+            /** @enum {string} */
+            mode: "CASH" | "CHEQUE" | "UPI" | "NEFT";
+            /** @enum {string} */
+            payoutMode?: "CASH" | "CHEQUE" | "UPI" | "NEFT";
+            remarks?: string;
+            /** Format: uuid */
+            securityChequeId?: string;
+        };
+        /** @description Investment terms. payoutDay and firstPayoutDate are optional: empty means the default (investment date's day; same day one period later). maturityAmount: fixed term entered directly. */
+        TermsRequest: {
+            /** @enum {string} */
+            type: "MONTHLY" | "FIXED";
+            /** Format: int64 */
+            amount?: number;
+            /** Format: int32 */
+            rateBp?: number;
+            /** @enum {string} */
+            rateBasis?: "PER_MONTH" | "PER_YEAR";
+            /** @enum {string} */
+            frequency?: "MONTHLY" | "QUARTERLY" | "YEARLY" | "TWO_YEARLY" | "CUSTOM";
+            /** Format: int32 */
+            customEvery?: number;
+            /** @enum {string} */
+            customUnit?: "DAYS" | "MONTHS";
+            /** Format: int32 */
+            payoutDay?: number;
+            /** Format: date */
+            investDate: string;
+            /** Format: date */
+            firstPayoutDate?: string;
+            /** @enum {string} */
+            tenureType: "OPEN" | "FIXED_MONTHS";
+            /** Format: int32 */
+            noticeDays?: number;
+            /** Format: int32 */
+            tenureMonths?: number;
+            /** Format: int64 */
+            maturityAmount?: number;
+        };
+        InvestmentResponse: {
+            /** Format: uuid */
+            id?: string;
+            refNo?: string;
+            investor?: components["schemas"]["InvestorSummary"];
+            /** @enum {string} */
+            status?: "DRAFT" | "PENDING_APPROVAL" | "ACTIVE" | "NOTICE_GIVEN" | "MATURED" | "CANCELLED";
+            /** @enum {string} */
+            type?: "MONTHLY" | "FIXED";
+            /** Format: date */
+            investDate?: string;
+            /** Format: int64 */
+            amount?: number;
+            /** @enum {string} */
+            mode?: "CASH" | "CHEQUE" | "UPI" | "NEFT";
+            /** Format: int32 */
+            rateBp?: number;
+            /** @enum {string} */
+            rateBasis?: "PER_MONTH" | "PER_YEAR";
+            /** @enum {string} */
+            frequency?: "MONTHLY" | "QUARTERLY" | "YEARLY" | "TWO_YEARLY" | "CUSTOM";
+            /** Format: int32 */
+            customEvery?: number;
+            /** @enum {string} */
+            customUnit?: "DAYS" | "MONTHS";
+            /** Format: int32 */
+            payoutDay?: number;
+            /** Format: date */
+            firstPayoutDate?: string;
+            /** @enum {string} */
+            payoutMode?: "CASH" | "CHEQUE" | "UPI" | "NEFT";
+            /** Format: int64 */
+            payoutAmount?: number;
+            /** Format: int64 */
+            payoutAmountCalculated?: number;
+            overrideReason?: string;
+            /** @enum {string} */
+            tenureType?: "OPEN" | "FIXED_MONTHS";
+            /** Format: int32 */
+            noticeDays?: number;
+            /** Format: int32 */
+            tenureMonths?: number;
+            /** Format: date */
+            maturityDate?: string;
+            /** Format: int64 */
+            maturityAmount?: number;
+            /** Format: uuid */
+            securityChequeId?: string;
+            remarks?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: uuid */
+            decidedBy?: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            rejectionReason?: string;
+            /** Format: date-time */
+            activatedAt?: string;
+            /** Format: uuid */
+            createdBy?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            calculation?: components["schemas"]["PreviewResponse"];
+            securityCheque?: components["schemas"]["SecurityCheque"];
+        };
+        InvestorSummary: {
+            /** Format: uuid */
+            id?: string;
+            customerNo?: string;
+            nameEn?: string;
+            nameMr?: string;
+        };
+        /** @description Calculation result (INVT-02). payoutPerPeriod is null for a fixed-term investment. */
+        PreviewResponse: {
+            /** Format: int64 */
+            calculatedPayout?: number;
+            /** Format: int64 */
+            payoutPerPeriod?: number;
+            /** Format: int32 */
+            payoutDay?: number;
+            /** Format: date */
+            firstPayoutDate?: string;
+            /** Format: date */
+            maturityDate?: string;
+            /** Format: int64 */
+            maturityAmount?: number;
+            /** Format: int64 */
+            calculatedMaturity?: number;
+            amountInWords?: components["schemas"]["Words"];
+            payoutInWords?: components["schemas"]["Words"];
+            maturityInWords?: components["schemas"]["Words"];
+            schedule?: components["schemas"]["ScheduleRow"][];
+        };
+        ScheduleRow: {
+            /** Format: int32 */
+            seq?: number;
+            /** Format: date */
+            dueDate?: string;
+            /** Format: int64 */
+            amount?: number;
+            kind?: string;
+        };
+        SecurityCheque: {
+            /** Format: uuid */
+            id?: string;
+            chequeNo?: string;
+            status?: string;
+            bankLabel?: string;
+        };
+        Words: {
+            en?: string;
+            mr?: string;
+        };
+        ReasonRequest: {
+            reason?: string;
+        };
+        HolidayRequest: {
+            /** Format: date */
+            date: string;
+            name: string;
+        };
+        HolidayResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: date */
+            date?: string;
+            name?: string;
+        };
+        StatusRequest: {
+            /** @enum {string} */
+            status: "AVAILABLE" | "ISSUED" | "STOP_REQUIRED" | "STOPPED" | "NOT_PRESENT" | "RETURNED" | "CANCELLED";
+            remark?: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        LeafResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            bookId?: string;
+            bookRange?: string;
+            bankLabel?: string;
+            chequeNo?: string;
+            /** @enum {string} */
+            status?: "AVAILABLE" | "ISSUED" | "STOP_REQUIRED" | "STOPPED" | "NOT_PRESENT" | "RETURNED" | "CANCELLED";
+            /** @enum {string} */
+            purpose?: "INVESTMENT_SECURITY" | "LOAN_PDC" | "LOAN_CLOSURE" | "OTHER";
+            issuedTo?: string;
+            /** Format: int64 */
+            amount?: number;
+            /** Format: date */
+            chequeDate?: string;
+            /** Format: date */
+            maturityDate?: string;
+            /** Format: uuid */
+            investmentId?: string;
+            remark?: string;
+            /** @enum {string} */
+            colour?: "GREEN" | "RED";
+            /** Format: date-time */
+            issuedAt?: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        /** @description Issue a leaf (CHQ-03). version = the version you saw; a changed leaf is refused. */
+        IssueRequest: {
+            /** @enum {string} */
+            purpose: "INVESTMENT_SECURITY" | "LOAN_PDC" | "LOAN_CLOSURE" | "OTHER";
+            issuedTo: string;
+            /** Format: int64 */
+            amount?: number;
+            /** Format: date */
+            chequeDate?: string;
+            /** Format: date */
+            maturityDate?: string;
+            remark?: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        ColourRequest: {
+            /** @enum {string} */
+            colour?: "GREEN" | "RED";
+        };
+        BookRequest: {
+            /** Format: uuid */
+            bankAccountId: string;
+            firstNo: string;
+            lastNo: string;
+        };
+        /** @description A cheque book with its leaf counts per status; lowLeaves = fewer than 5 unused (CHQ-08) */
+        BookResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            bankAccountId?: string;
+            bankLabel?: string;
+            firstNo?: string;
+            lastNo?: string;
+            range?: string;
+            /** Format: int32 */
+            leafCount?: number;
+            /** Format: int64 */
+            available?: number;
+            counts?: {
+                [key: string]: number;
+            };
+            lowLeaves?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        AccountRequest: {
+            bank: string;
+            branch?: string;
+            accountNo: string;
+            ifsc: string;
+        };
+        /** @description accountNo is masked unless the caller holds PII:VIEW */
+        AccountResponse: {
+            /** Format: uuid */
+            id?: string;
+            bank?: string;
+            branch?: string;
+            accountNo?: string;
+            ifsc?: string;
+            active?: boolean;
+            label?: string;
         };
         RefreshRequest: {
             refreshToken?: string;
@@ -521,10 +1209,115 @@ export interface components {
             /** Format: uuid */
             reportsTo?: string;
         };
+        UpdateInvestmentRequest: {
+            terms: components["schemas"]["TermsRequest"];
+            /** @enum {string} */
+            mode: "CASH" | "CHEQUE" | "UPI" | "NEFT";
+            /** @enum {string} */
+            payoutMode?: "CASH" | "CHEQUE" | "UPI" | "NEFT";
+            remarks?: string;
+            /** Format: uuid */
+            securityChequeId?: string;
+        };
+        OverrideRequest: {
+            /** Format: int64 */
+            amount?: number;
+            reason?: string;
+        };
+        AccountUpdateRequest: {
+            bank: string;
+            branch?: string;
+            ifsc: string;
+            active?: boolean;
+        };
+        Pageable: {
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            sort?: string[];
+        };
+        InvestorListItem: {
+            /** Format: uuid */
+            id?: string;
+            customerNo?: string;
+            nameEn?: string;
+            nameMr?: string;
+            mobile?: string;
+            pan?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        PageResponseInvestorListItem: {
+            content?: components["schemas"]["InvestorListItem"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        InvestmentListItem: {
+            /** Format: uuid */
+            id?: string;
+            refNo?: string;
+            investor?: components["schemas"]["InvestorSummary"];
+            /** @enum {string} */
+            status?: "DRAFT" | "PENDING_APPROVAL" | "ACTIVE" | "NOTICE_GIVEN" | "MATURED" | "CANCELLED";
+            /** @enum {string} */
+            type?: "MONTHLY" | "FIXED";
+            /** Format: date */
+            investDate?: string;
+            /** Format: int64 */
+            amount?: number;
+            /** Format: int64 */
+            payoutAmount?: number;
+            /** @enum {string} */
+            frequency?: "MONTHLY" | "QUARTERLY" | "YEARLY" | "TWO_YEARLY" | "CUSTOM";
+            /** Format: date */
+            maturityDate?: string;
+            /** Format: int64 */
+            maturityAmount?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            securityCheque?: components["schemas"]["SecurityCheque"];
+        };
+        PageResponseInvestmentListItem: {
+            content?: components["schemas"]["InvestmentListItem"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
         FileLink: {
             url?: string;
             /** Format: date-time */
             expiresAt?: string;
+        };
+        PageResponseLeafResponse: {
+            content?: components["schemas"]["LeafResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        AvailableCheque: {
+            /** Format: uuid */
+            id?: string;
+            chequeNo?: string;
+            /** Format: uuid */
+            bankAccountId?: string;
+            bankLabel?: string;
         };
         Entry: {
             /** Format: uuid */
@@ -767,6 +1560,253 @@ export interface operations {
             };
         };
     };
+    list_1: {
+        parameters: {
+            query: {
+                q?: string;
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseInvestorListItem"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvestorRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SavedResponse"];
+                };
+            };
+        };
+    };
+    documents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FileInfo"][];
+                };
+            };
+        };
+    };
+    upload: {
+        parameters: {
+            query: {
+                docType: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FileInfo"];
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PENDING_APPROVAL" | "ACTIVE" | "NOTICE_GIVEN" | "MATURED" | "CANCELLED";
+                investorId?: string;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseInvestmentListItem"];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvestmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InvestmentResponse"];
+                };
+            };
+        };
+    };
+    submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InvestmentResponse"];
+                };
+            };
+        };
+    };
+    reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InvestmentResponse"];
+                };
+            };
+        };
+    };
+    activate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InvestmentResponse"];
+                };
+            };
+        };
+    };
+    preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PreviewResponse"];
+                };
+            };
+        };
+    };
     holidays: {
         parameters: {
             query?: {
@@ -813,7 +1853,7 @@ export interface operations {
             };
         };
     };
-    upload: {
+    upload_1: {
         parameters: {
             query?: {
                 entityType?: string;
@@ -840,6 +1880,174 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["FileInfo"];
+                };
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeafResponse"];
+                };
+            };
+        };
+    };
+    issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeafResponse"];
+                };
+            };
+        };
+    };
+    colour: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ColourRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeafResponse"];
+                };
+            };
+        };
+    };
+    books: {
+        parameters: {
+            query?: {
+                bankAccountId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookResponse"][];
+                };
+            };
+        };
+    };
+    createBook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookResponse"];
+                };
+            };
+        };
+    };
+    accounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AccountResponse"][];
+                };
+            };
+        };
+    };
+    createAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AccountResponse"];
                 };
             };
         };
@@ -990,6 +2198,154 @@ export interface operations {
             };
         };
     };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InvestorResponse"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvestorRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SavedResponse"];
+                };
+            };
+        };
+    };
+    get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InvestmentResponse"];
+                };
+            };
+        };
+    };
+    update_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateInvestmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InvestmentResponse"];
+                };
+            };
+        };
+    };
+    overrideAmount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverrideRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InvestmentResponse"];
+                };
+            };
+        };
+    };
+    updateAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AccountResponse"];
+                };
+            };
+        };
+    };
     catalog: {
         parameters: {
             query: {
@@ -1032,6 +2388,30 @@ export interface operations {
             };
         };
     };
+    duplicates: {
+        parameters: {
+            query?: {
+                mobile?: string;
+                pan?: string;
+                excludeId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DuplicateDto"][];
+                };
+            };
+        };
+    };
     url: {
         parameters: {
             query?: never;
@@ -1050,6 +2430,79 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["FileLink"];
+                };
+            };
+        };
+    };
+    leaves: {
+        parameters: {
+            query?: {
+                bookId?: string;
+                bankAccountId?: string;
+                status?: "AVAILABLE" | "ISSUED" | "STOP_REQUIRED" | "STOPPED" | "NOT_PRESENT" | "RETURNED" | "CANCELLED";
+                q?: string;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseLeafResponse"];
+                };
+            };
+        };
+    };
+    export: {
+        parameters: {
+            query?: {
+                bankAccountId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    available: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AvailableCheque"][];
                 };
             };
         };
@@ -1080,6 +2533,27 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["PageResponseEntry"];
                 };
+            };
+        };
+    };
+    deleteDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

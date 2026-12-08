@@ -1,7 +1,7 @@
 import { Alert, Snackbar } from '@mui/material';
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 
-type Severity = 'success' | 'error' | 'info';
+type Severity = 'success' | 'error' | 'info' | 'warning';
 const NotifyContext = createContext<(message: string, severity?: Severity) => void>(() => {});
 
 /** Small toast for "Saved" style confirmations. */

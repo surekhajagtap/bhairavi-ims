@@ -9,6 +9,11 @@ const MESSAGES: Record<string, string> = {
   OTP_EXPIRED: 'That code has expired. Please log in again to get a new one.',
   FORBIDDEN: 'You do not have the right to do this.',
   HTTP_403: 'You do not have the right to do this.',
+  NAME_MR_INVALID: 'Type the Marathi name in Marathi letters, e.g. सुरेखा जगताप.',
+  INVESTOR_NOT_FOUND: 'Investor not found, or not in your list.',
+  INVESTOR_DOC_TYPE_INVALID: 'Choose a document type.',
+  FILE_TOO_LARGE: 'Files can be at most 5 MB.',
+  FILE_TYPE_NOT_ALLOWED: 'Only PDF, JPG and PNG files are allowed.',
 };
 
 export function errorMessage(error: unknown): string {

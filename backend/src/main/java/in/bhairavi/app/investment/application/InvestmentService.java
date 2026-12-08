@@ -1,0 +1,267 @@
+package in.bhairavi.app.investment.application;
+
+import java.time.Clock;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import jakarta.persistence.criteria.Predicate;
+
+import in.bhairavi.app.audit.AuditFacade;
+import in.bhairavi.app.cheque.ChequeFacade;
+import in.bhairavi.app.cheque.ChequeRef;
+import in.bhairavi.app.identity.IdentityFacade;
+import in.bhairavi.app.investment.domain.Investment;
+import in.bhairavi.app.investment.domain.InvestmentStatus;
+import in.bhairavi.app.investment.domain.InvestmentType;
+import in.bhairavi.app.investment.domain.ReturnCalculator;
+import in.bhairavi.app.investment.domain.ReturnCalculator.Calculation;
+import in.bhairavi.app.investment.infra.InvestmentRepository;
+import in.bhairavi.app.investor.InvestorFacade;
+import in.bhairavi.app.investor.InvestorRef;
+import in.bhairavi.app.shared.error.ApiException;
+import in.bhairavi.app.shared.numbering.NumberingService;
+import in.bhairavi.app.shared.numbering.SequenceKey;
+import in.bhairavi.app.shared.security.AuthUser;
+import in.bhairavi.app.shared.security.DataScope;
+import in.bhairavi.app.shared.time.BusinessTime;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Investments (INVT-01..05, 08) with the owner's approval rule (7 Dec 2026): staff create a DRAFT and submit it;
+ * Admin / Super Admin (INVESTMENT:ACTIVATE) approve it to ACTIVE, which takes the Ref. No., or reject it with a
+ * reason back to DRAFT. Holders of INVESTMENT:ACTIVATE may also activate a draft directly. Data scope by creator.
+ */
+@Service
+public class InvestmentService {
+
+    static final String VIEW = "INVESTMENT:VIEW";
+    static final String EDIT = "INVESTMENT:EDIT";
+    static final String ENTITY_TYPE = "INVESTMENT";
+
+    private final InvestmentRepository repository;
+    private final InvestorFacade investors;
+    private final IdentityFacade identity;
+    private final NumberingService numbering;
+    private final AuditFacade audit;
+    private final ChequeFacade cheques;
+    private final Clock clock;
+
+    InvestmentService(InvestmentRepository repository, InvestorFacade investors, IdentityFacade identity,
+            NumberingService numbering, AuditFacade audit, ChequeFacade cheques, Clock clock) {
+        this.cheques = cheques;
+        this.repository = repository;
+        this.investors = investors;
+        this.identity = identity;
+        this.numbering = numbering;
+        this.audit = audit;
+        this.clock = clock;
+    }
+
+    /** Calculation preview (no save): what the form shows while typing. */
+    public Calculation preview(ReturnCalculator.Terms terms) {
+        return calculate(terms);
+    }
+
+    @Transactional
+    public Investment create(AuthUser actor, UUID investorId, Investment.Draft draft) {
+        investors.findVisible(actor, investorId).orElseThrow(() -> ApiException.notFound(
+                InvestmentErrors.INVESTOR_NOT_FOUND, "Investor not found, or not in your list."));
+        Investment investment = new Investment(investorId);
+        requireAvailableCheque(draft.securityChequeId(), null);
+        investment.applyTerms(draft, calculate(draft.terms()));
+        return repository.save(investment);
+    }
+
+    /** Terms can change only while DRAFT (a rejected investment is a draft again). */
+    @Transactional
+    public Investment update(AuthUser actor, UUID id, Investment.Draft draft) {
+        Investment investment = inScope(actor, EDIT, id);
+        requireStatus(investment, "Only a draft can be edited. Ask an Admin to change the amount of an active investment.",
+                InvestmentStatus.DRAFT);
+        requireAvailableCheque(draft.securityChequeId(), investment.getSecurityChequeId());
+        investment.applyTerms(draft, calculate(draft.terms()));
+        return investment;
+    }
+
+    @Transactional
+    public Investment submit(AuthUser actor, UUID id) {
+        Investment investment = inScope(actor, EDIT, id);
+        requireStatus(investment, "Only a draft can be sent for approval.", InvestmentStatus.DRAFT);
+        investment.submit(clock.instant());
+        return investment;
+    }
+
+    /**
+     * Approve (from PENDING_APPROVAL) or activate directly (from DRAFT): takes the next MOIN / FTIN number of the
+     * activation year (owner, 6 Dec 2026) in this transaction. The security cheque is locked here too (step 4).
+     */
+    @Transactional
+    public Investment activate(AuthUser actor, UUID id) {
+        Investment investment = inScope(actor, VIEW, id);
+        requireStatus(investment, "This investment is already active.", InvestmentStatus.DRAFT,
+                InvestmentStatus.PENDING_APPROVAL);
+        boolean approval = investment.getStatus() == InvestmentStatus.PENDING_APPROVAL;
+        SequenceKey key = investment.getType() == InvestmentType.FIXED ? SequenceKey.FTIN : SequenceKey.MOIN;
+        String refNo = numbering.next(key, BusinessTime.today(clock)).text();
+        issueSecurityCheque(investment);
+        investment.activate(refNo, actor.userId(), clock.instant());
+        repository.flush();
+        if (approval) {
+            audit.record("APPROVE", ENTITY_TYPE, investment.getId(), null, Map.of("refNo", refNo));
+        }
+        return investment;
+    }
+
+    @Transactional
+    public Investment reject(AuthUser actor, UUID id, String reason) {
+        Investment investment = inScope(actor, VIEW, id);
+        requireStatus(investment, "Only an investment waiting for approval can be rejected.",
+                InvestmentStatus.PENDING_APPROVAL);
+        investment.reject(requireReason(reason), actor.userId(), clock.instant());
+        repository.flush();
+        audit.record("REJECT", ENTITY_TYPE, investment.getId(), null, Map.of("reason", investment.getRejectionReason()));
+        return investment;
+    }
+
+    /** INVT-03: Admin / Super Admin change the calculated amount with a reason; old and new go to the activity log. */
+    @Transactional
+    public Investment overrideAmount(AuthUser actor, UUID id, long amount, String reason) {
+        Investment investment = inScope(actor, VIEW, id);
+        requireStatus(investment, "This investment can no longer be changed.", InvestmentStatus.DRAFT,
+                InvestmentStatus.PENDING_APPROVAL, InvestmentStatus.ACTIVE);
+        if (amount <= 0) {
+            throw ApiException.badRequest(InvestmentErrors.TERMS_INVALID, "The amount must be more than zero.");
+        }
+        if (investment.getType() == InvestmentType.FIXED && amount < investment.getAmount()) {
+            throw ApiException.badRequest(InvestmentErrors.TERMS_INVALID,
+                    "The maturity amount cannot be less than the amount invested.");
+        }
+        investment.overrideAmount(amount, requireReason(reason));
+        return investment;
+    }
+
+    @Transactional(readOnly = true)
+    public Investment get(AuthUser actor, UUID id) {
+        return inScope(actor, VIEW, id);
+    }
+
+    /** Schedule of a saved investment from its stored terms (payout rows are stored from week 3). */
+    public Calculation scheduleOf(Investment investment) {
+        return calculate(investment.terms());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Investment> list(AuthUser actor, InvestmentStatus status, UUID investorId, Pageable pageable) {
+        Optional<List<UUID>> owners = owners(actor, VIEW);
+        Specification<Investment> spec = (root, query, cb) -> {
+            List<Predicate> p = new ArrayList<>();
+            owners.ifPresent(o -> p.add(root.get("createdBy").in(o)));
+            if (status != null) {
+                p.add(cb.equal(root.get("status"), status));
+            }
+            if (investorId != null) {
+                p.add(cb.equal(root.get("investorId"), investorId));
+            }
+            return cb.and(p.toArray(Predicate[]::new));
+        };
+        return repository.findAll(spec, pageable);
+    }
+
+    public Optional<InvestorRef> investor(UUID investorId) {
+        return investors.find(investorId);
+    }
+
+    public Optional<ChequeRef> securityCheque(Investment investment) {
+        return investment.getSecurityChequeId() == null ? Optional.empty() : cheques.find(investment.getSecurityChequeId());
+    }
+
+    // ------------------------------------------------------------------------------------------ helpers
+
+    /**
+     * INVT-05 / TRD 6.3: the security cheque is issued and locked in the activation transaction; if someone issued it
+     * first, activation fails with CHEQUE_ALREADY_ISSUED and nothing (not even the Ref. No.) is taken.
+     * Monthly return: principal, cheque date BLANK, maturity date = maturity (BLANK when open).
+     * Fixed term: maturity amount, dated the maturity date (PRD 6 acceptance: "cheque dated that day").
+     */
+    private void issueSecurityCheque(Investment i) {
+        if (i.getSecurityChequeId() == null) {
+            return;
+        }
+        String to = investors.find(i.getInvestorId()).map(r -> r.nameEn() + " (" + r.customerNo() + ")").orElse("Investor");
+        boolean fixed = i.getType() == InvestmentType.FIXED;
+        long amount = fixed ? i.getMaturityAmount() : i.getAmount();
+        cheques.issueSecurityCheque(i.getSecurityChequeId(), i.getId(), to, amount,
+                fixed ? i.getMaturityDate() : null, i.getMaturityDate());
+    }
+
+    /** A newly chosen cheque must be unused now; keeping the same cheque on an edit is always fine. */
+    private void requireAvailableCheque(UUID chequeId, UUID current) {
+        if (chequeId == null || chequeId.equals(current)) {
+            return;
+        }
+        boolean available = cheques.find(chequeId).map(c -> "AVAILABLE".equals(c.status())).orElse(false);
+        if (!available) {
+            throw ApiException.badRequest(InvestmentErrors.CHEQUE_NOT_AVAILABLE,
+                    "This cheque is not available any more. Choose another one.");
+        }
+    }
+
+    private static Calculation calculate(ReturnCalculator.Terms terms) {
+        try {
+            return ReturnCalculator.calculate(terms);
+        } catch (ReturnCalculator.InvalidTermsException e) {
+            throw ApiException.badRequest(InvestmentErrors.TERMS_INVALID, e.getMessage());
+        }
+    }
+
+    private static void requireStatus(Investment i, String message, InvestmentStatus... allowed) {
+        for (InvestmentStatus s : allowed) {
+            if (i.getStatus() == s) {
+                return;
+            }
+        }
+        throw new ApiException(HttpStatus.CONFLICT, InvestmentErrors.STATUS_NOT_ALLOWED, message);
+    }
+
+    private static String requireReason(String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw ApiException.badRequest(InvestmentErrors.REASON_REQUIRED, "Please write the reason.");
+        }
+        return reason.strip();
+    }
+
+    private Investment inScope(AuthUser actor, String permission, UUID id) {
+        Investment investment = repository.findById(id).orElseThrow(InvestmentService::notFound);
+        Optional<List<UUID>> owners = owners(actor, permission);
+        if (owners.isPresent() && !owners.get().contains(investment.getCreatedBy())) {
+            throw notFound();
+        }
+        return investment;
+    }
+
+    private Optional<List<UUID>> owners(AuthUser actor, String permission) {
+        DataScope scope = actor.scopeOf(permission).orElseThrow(() -> new AccessDeniedException(permission));
+        return switch (scope) {
+            case ALL -> Optional.empty();
+            case OWN -> Optional.of(List.of(actor.userId()));
+            case TEAM -> {
+                List<UUID> ids = new ArrayList<>(identity.teamMemberIds(actor.userId()));
+                ids.add(actor.userId());
+                yield Optional.of(ids);
+            }
+        };
+    }
+
+    private static ApiException notFound() {
+        return ApiException.notFound(InvestmentErrors.INVESTMENT_NOT_FOUND, "Investment not found.");
+    }
+}

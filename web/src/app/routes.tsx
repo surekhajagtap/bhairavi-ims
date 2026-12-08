@@ -11,6 +11,20 @@ import { RequireAuth, RequireMenu } from './guards';
 const UsersPage = lazy(() => import('../features/users/UsersPage').then((m) => ({ default: m.UsersPage })));
 const UserDetailPage = lazy(() => import('../features/users/UserDetailPage').then((m) => ({ default: m.UserDetailPage })));
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const InvestorsPage = lazy(() => import('../features/investors/InvestorsPage').then((m) => ({ default: m.InvestorsPage })));
+const InvestorDetailPage = lazy(() =>
+  import('../features/investors/InvestorDetailPage').then((m) => ({ default: m.InvestorDetailPage })),
+);
+const InvestmentsPage = lazy(() =>
+  import('../features/investments/InvestmentsPage').then((m) => ({ default: m.InvestmentsPage })),
+);
+const InvestmentFormPage = lazy(() =>
+  import('../features/investments/InvestmentFormPage').then((m) => ({ default: m.InvestmentFormPage })),
+);
+const InvestmentDetailPage = lazy(() =>
+  import('../features/investments/InvestmentDetailPage').then((m) => ({ default: m.InvestmentDetailPage })),
+);
+const ChequesPage = lazy(() => import('../features/cheques/ChequesPage').then((m) => ({ default: m.ChequesPage })));
 const AuditLogPage = lazy(() => import('../features/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage })));
 
 const guarded = (menuKey: string, element: ReactNode) => <RequireMenu menuKey={menuKey}>{element}</RequireMenu>;
@@ -36,10 +50,14 @@ export const routes: RouteObject[] = [
       { path: 'users/:id', element: guarded('users', <UserDetailPage />) },
       { path: 'settings', element: guarded('settings', <SettingsPage />) },
       { path: 'activity-log', element: guarded('audit', <AuditLogPage />) },
-      soon('investors', 'Investors', 'week 2'),
-      soon('investments', 'Investments', 'week 2'),
+      { path: 'investors', element: guarded('investors', <InvestorsPage />) },
+      { path: 'investors/:id', element: guarded('investors', <InvestorDetailPage />) },
+      { path: 'investments', element: guarded('investments', <InvestmentsPage />) },
+      { path: 'investments/new', element: guarded('investments', <InvestmentFormPage />) },
+      { path: 'investments/:id', element: guarded('investments', <InvestmentDetailPage />) },
+      { path: 'investments/:id/edit', element: guarded('investments', <InvestmentFormPage />) },
       soon('payouts', 'Payouts', 'week 3'),
-      soon('cheques', 'Cheque register', 'week 2'),
+      { path: 'cheques', element: guarded('cheques', <ChequesPage />) },
       soon('tasks', 'To-dos', 'week 3'),
       soon('attendance', 'Attendance', 'week 4'),
       soon('employees', 'Employees', 'week 3'),

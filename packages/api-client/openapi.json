@@ -271,6 +271,416 @@
         }
       }
     },
+    "/api/v1/investors": {
+      "get": {
+        "tags": [
+          "Investors"
+        ],
+        "summary": "Investors in my scope, newest first; q searches name, customer no. and mobile",
+        "operationId": "list_1",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseInvestorListItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Investors"
+        ],
+        "summary": "Create an investor (INVR-01); response lists possible duplicates (INVR-02)",
+        "operationId": "create_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvestorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investors/{id}/documents": {
+      "get": {
+        "tags": [
+          "Investors"
+        ],
+        "summary": "Documents of an investor, every version (INVR-03, INVR-06)",
+        "operationId": "documents",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FileInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Investors"
+        ],
+        "summary": "Upload a document (PDF/JPG/PNG, max 5 MB) as the next version of its type (INVR-03)",
+        "operationId": "upload",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "docType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments": {
+      "get": {
+        "tags": [
+          "Investments"
+        ],
+        "summary": "Investments in my scope, newest first; filter by status or investor",
+        "operationId": "list_2",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PENDING_APPROVAL",
+                "ACTIVE",
+                "NOTICE_GIVEN",
+                "MATURED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "investorId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index (0..N)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "createdAt,DESC"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseInvestmentListItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Investments"
+        ],
+        "summary": "Create an investment as a draft (INVT-01)",
+        "operationId": "create_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvestmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/{id}/submit": {
+      "post": {
+        "tags": [
+          "Investments"
+        ],
+        "summary": "Send a draft to Admin / Super Admin for approval",
+        "operationId": "submit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/{id}/reject": {
+      "post": {
+        "tags": [
+          "Investments"
+        ],
+        "summary": "Reject with a reason; the investment goes back to draft",
+        "operationId": "reject",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/{id}/activate": {
+      "post": {
+        "tags": [
+          "Investments"
+        ],
+        "summary": "Approve, or activate a draft directly; takes the Ref. No. (INVT-04)",
+        "operationId": "activate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/preview": {
+      "post": {
+        "tags": [
+          "Investments"
+        ],
+        "summary": "Calculate payout, schedule and maturity without saving (INVT-02 live preview)",
+        "operationId": "preview",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/holidays": {
       "get": {
         "tags": [
@@ -340,7 +750,7 @@
           "Files"
         ],
         "summary": "Upload a PDF, JPG or PNG (max 5 MB); returns the file id",
-        "operationId": "upload",
+        "operationId": "upload_1",
         "parameters": [
           {
             "name": "entityType",
@@ -393,6 +803,248 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/FileInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cheque-leaves/{id}/status": {
+      "post": {
+        "tags": [
+          "Cheques"
+        ],
+        "summary": "Change status with a remark: not present, cancelled, stop required, stopped (CHQ-05)",
+        "operationId": "status",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeafResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cheque-leaves/{id}/issue": {
+      "post": {
+        "tags": [
+          "Cheques"
+        ],
+        "summary": "Issue a cheque (CHQ-03); a leaf can be issued only once (CHQ-04, 409 CHEQUE_ALREADY_ISSUED)",
+        "operationId": "issue",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeafResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cheque-leaves/{id}/colour": {
+      "post": {
+        "tags": [
+          "Cheques"
+        ],
+        "summary": "Set the row colour (green / red / none) used on screen and in Excel (CHQ-05)",
+        "operationId": "colour",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ColourRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeafResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cheque-books": {
+      "get": {
+        "tags": [
+          "Cheques"
+        ],
+        "summary": "Cheque books with unused-leaf counts and the low-leaves warning (CHQ-02, CHQ-08)",
+        "operationId": "books",
+        "parameters": [
+          {
+            "name": "bankAccountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Cheques"
+        ],
+        "summary": "Add a cheque book from first to last number; one leaf per number (CHQ-02)",
+        "operationId": "createBook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bank-accounts": {
+      "get": {
+        "tags": [
+          "Cheques"
+        ],
+        "summary": "Bank accounts (CHQ-01); account numbers masked without PII:VIEW",
+        "operationId": "accounts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Cheques"
+        ],
+        "operationId": "createAccount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
                 }
               }
             }
@@ -606,6 +1258,233 @@
         }
       }
     },
+    "/api/v1/investors/{id}": {
+      "get": {
+        "tags": [
+          "Investors"
+        ],
+        "summary": "One investor; Aadhaar/PAN/account masked unless PII:VIEW (INVR-05)",
+        "operationId": "get_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Investors"
+        ],
+        "summary": "Update an investor (all fields; omit aadhaar/pan/bankAccount to keep them)",
+        "operationId": "update_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvestorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/{id}": {
+      "get": {
+        "tags": [
+          "Investments"
+        ],
+        "operationId": "get_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Investments"
+        ],
+        "summary": "Change a draft's terms",
+        "operationId": "update_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInvestmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/{id}/payout-amount": {
+      "patch": {
+        "tags": [
+          "Investments"
+        ],
+        "summary": "Change the calculated amount (per period, or fixed-term maturity) with a reason (INVT-03)",
+        "operationId": "overrideAmount",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bank-accounts/{id}": {
+      "patch": {
+        "tags": [
+          "Cheques"
+        ],
+        "summary": "Change bank, branch, IFSC or mark inactive (the account number cannot change)",
+        "operationId": "updateAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/permissions/catalog": {
       "get": {
         "tags": [
@@ -667,6 +1546,57 @@
         }
       }
     },
+    "/api/v1/investors/duplicates": {
+      "get": {
+        "tags": [
+          "Investors"
+        ],
+        "summary": "Possible duplicates by mobile or PAN (INVR-02), across all investors",
+        "operationId": "duplicates",
+        "parameters": [
+          {
+            "name": "mobile",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pan",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "excludeId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DuplicateDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/files/{id}/url": {
       "get": {
         "tags": [
@@ -692,6 +1622,166 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/FileLink"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cheque-leaves": {
+      "get": {
+        "tags": [
+          "Cheques"
+        ],
+        "summary": "Cheque leaves, by cheque number; filter by book, account, status or search issued-to / number",
+        "operationId": "leaves",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bankAccountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AVAILABLE",
+                "ISSUED",
+                "STOP_REQUIRED",
+                "STOPPED",
+                "NOT_PRESENT",
+                "RETURNED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index (0..N)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "chequeNo,ASC"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseLeafResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cheque-leaves/export.xlsx": {
+      "get": {
+        "tags": [
+          "Cheques"
+        ],
+        "summary": "Excel register in the client's format (CHQ-07)",
+        "operationId": "export",
+        "parameters": [
+          {
+            "name": "bankAccountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cheque-leaves/available": {
+      "get": {
+        "tags": [
+          "Cheques"
+        ],
+        "summary": "Unused cheques that can be chosen as an investment's security cheque (INVT-05)",
+        "operationId": "available",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AvailableCheque"
+                  }
                 }
               }
             }
@@ -790,6 +1880,40 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/investors/{id}/documents/{fileId}": {
+      "delete": {
+        "tags": [
+          "Investors"
+        ],
+        "summary": "Delete a document (soft delete, kept in the activity log); the previous version becomes current",
+        "operationId": "deleteDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         }
       }
@@ -1216,37 +2340,209 @@
           }
         }
       },
-      "HolidayRequest": {
+      "InvestorRequest": {
         "type": "object",
+        "description": "Investor fields. On update, aadhaar / pan / bankAccount: omit (null) to keep the stored value, empty string to clear it.",
         "properties": {
-          "date": {
+          "nameEn": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 0
+          },
+          "nameMr": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 0
+          },
+          "mobile": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          },
+          "dob": {
             "type": "string",
             "format": "date"
           },
-          "name": {
+          "anniversary": {
             "type": "string",
-            "maxLength": 120,
+            "format": "date"
+          },
+          "aadhaar": {
+            "type": "string"
+          },
+          "pan": {
+            "type": "string"
+          },
+          "bankAccount": {
+            "type": "string"
+          },
+          "ifsc": {
+            "type": "string"
+          },
+          "upiId": {
+            "type": "string",
+            "maxLength": 100,
             "minLength": 0
+          },
+          "nominees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NomineeDto"
+            },
+            "maxItems": 10,
+            "minItems": 0
           }
         },
         "required": [
-          "date",
-          "name"
+          "mobile",
+          "nameEn"
         ]
       },
-      "HolidayResponse": {
+      "NomineeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 0
+          },
+          "relation": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 0
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "sharePercent": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "name",
+          "relation"
+        ]
+      },
+      "DuplicateDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid"
           },
-          "date": {
+          "customerNo": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "matchedOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "InvestorResponse": {
+        "type": "object",
+        "description": "aadhaar / pan / bankAccount are masked unless the caller holds PII:VIEW (piiVisible).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerNo": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameMr": {
+            "type": "string"
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "dob": {
             "type": "string",
             "format": "date"
           },
-          "name": {
+          "anniversary": {
+            "type": "string",
+            "format": "date"
+          },
+          "aadhaar": {
             "type": "string"
+          },
+          "pan": {
+            "type": "string"
+          },
+          "bankAccount": {
+            "type": "string"
+          },
+          "ifsc": {
+            "type": "string"
+          },
+          "upiId": {
+            "type": "string"
+          },
+          "nominees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NomineeDto"
+            }
+          },
+          "piiVisible": {
+            "type": "boolean"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "SavedResponse": {
+        "type": "object",
+        "description": "Saved investor and a duplicate warning (other investors with the same mobile or PAN).",
+        "properties": {
+          "investor": {
+            "$ref": "#/components/schemas/InvestorResponse"
+          },
+          "duplicates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DuplicateDto"
+            }
           }
         }
       },
@@ -1284,6 +2580,761 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "InvestmentRequest": {
+        "type": "object",
+        "properties": {
+          "investorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/TermsRequest"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "UPI",
+              "NEFT"
+            ]
+          },
+          "payoutMode": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "UPI",
+              "NEFT"
+            ]
+          },
+          "remarks": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "securityChequeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "investorId",
+          "mode",
+          "terms"
+        ]
+      },
+      "TermsRequest": {
+        "type": "object",
+        "description": "Investment terms. payoutDay and firstPayoutDate are optional: empty means the default (investment date's day; same day one period later). maturityAmount: fixed term entered directly.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "FIXED"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": 0
+          },
+          "rateBp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rateBasis": {
+            "type": "string",
+            "enum": [
+              "PER_MONTH",
+              "PER_YEAR"
+            ]
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "QUARTERLY",
+              "YEARLY",
+              "TWO_YEARLY",
+              "CUSTOM"
+            ]
+          },
+          "customEvery": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "customUnit": {
+            "type": "string",
+            "enum": [
+              "DAYS",
+              "MONTHS"
+            ]
+          },
+          "payoutDay": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "investDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "firstPayoutDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "tenureType": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "FIXED_MONTHS"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tenureMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maturityAmount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "investDate",
+          "tenureType",
+          "type"
+        ]
+      },
+      "InvestmentResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "refNo": {
+            "type": "string"
+          },
+          "investor": {
+            "$ref": "#/components/schemas/InvestorSummary"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PENDING_APPROVAL",
+              "ACTIVE",
+              "NOTICE_GIVEN",
+              "MATURED",
+              "CANCELLED"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "FIXED"
+            ]
+          },
+          "investDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "UPI",
+              "NEFT"
+            ]
+          },
+          "rateBp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rateBasis": {
+            "type": "string",
+            "enum": [
+              "PER_MONTH",
+              "PER_YEAR"
+            ]
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "QUARTERLY",
+              "YEARLY",
+              "TWO_YEARLY",
+              "CUSTOM"
+            ]
+          },
+          "customEvery": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "customUnit": {
+            "type": "string",
+            "enum": [
+              "DAYS",
+              "MONTHS"
+            ]
+          },
+          "payoutDay": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "firstPayoutDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "payoutMode": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "UPI",
+              "NEFT"
+            ]
+          },
+          "payoutAmount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "payoutAmountCalculated": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "overrideReason": {
+            "type": "string"
+          },
+          "tenureType": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "FIXED_MONTHS"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tenureMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maturityDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "maturityAmount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "securityChequeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "remarks": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rejectionReason": {
+            "type": "string"
+          },
+          "activatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "calculation": {
+            "$ref": "#/components/schemas/PreviewResponse"
+          },
+          "securityCheque": {
+            "$ref": "#/components/schemas/SecurityCheque"
+          }
+        }
+      },
+      "InvestorSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerNo": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameMr": {
+            "type": "string"
+          }
+        }
+      },
+      "PreviewResponse": {
+        "type": "object",
+        "description": "Calculation result (INVT-02). payoutPerPeriod is null for a fixed-term investment.",
+        "properties": {
+          "calculatedPayout": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "payoutPerPeriod": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "payoutDay": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "firstPayoutDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "maturityDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "maturityAmount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "calculatedMaturity": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "amountInWords": {
+            "$ref": "#/components/schemas/Words"
+          },
+          "payoutInWords": {
+            "$ref": "#/components/schemas/Words"
+          },
+          "maturityInWords": {
+            "$ref": "#/components/schemas/Words"
+          },
+          "schedule": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleRow"
+            }
+          }
+        }
+      },
+      "ScheduleRow": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "kind": {
+            "type": "string"
+          }
+        }
+      },
+      "SecurityCheque": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "chequeNo": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "bankLabel": {
+            "type": "string"
+          }
+        }
+      },
+      "Words": {
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "string"
+          },
+          "mr": {
+            "type": "string"
+          }
+        }
+      },
+      "ReasonRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          }
+        }
+      },
+      "HolidayRequest": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "date",
+          "name"
+        ]
+      },
+      "HolidayResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "StatusRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "ISSUED",
+              "STOP_REQUIRED",
+              "STOPPED",
+              "NOT_PRESENT",
+              "RETURNED",
+              "CANCELLED"
+            ]
+          },
+          "remark": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "LeafResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bookId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bookRange": {
+            "type": "string"
+          },
+          "bankLabel": {
+            "type": "string"
+          },
+          "chequeNo": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "ISSUED",
+              "STOP_REQUIRED",
+              "STOPPED",
+              "NOT_PRESENT",
+              "RETURNED",
+              "CANCELLED"
+            ]
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "INVESTMENT_SECURITY",
+              "LOAN_PDC",
+              "LOAN_CLOSURE",
+              "OTHER"
+            ]
+          },
+          "issuedTo": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "chequeDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "maturityDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "investmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "remark": {
+            "type": "string"
+          },
+          "colour": {
+            "type": "string",
+            "enum": [
+              "GREEN",
+              "RED"
+            ]
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "IssueRequest": {
+        "type": "object",
+        "description": "Issue a leaf (CHQ-03). version = the version you saw; a changed leaf is refused.",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "INVESTMENT_SECURITY",
+              "LOAN_PDC",
+              "LOAN_CLOSURE",
+              "OTHER"
+            ]
+          },
+          "issuedTo": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "chequeDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "maturityDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "remark": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "issuedTo",
+          "purpose"
+        ]
+      },
+      "ColourRequest": {
+        "type": "object",
+        "properties": {
+          "colour": {
+            "type": "string",
+            "enum": [
+              "GREEN",
+              "RED"
+            ]
+          }
+        }
+      },
+      "BookRequest": {
+        "type": "object",
+        "properties": {
+          "bankAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstNo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lastNo": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "bankAccountId",
+          "firstNo",
+          "lastNo"
+        ]
+      },
+      "BookResponse": {
+        "type": "object",
+        "description": "A cheque book with its leaf counts per status; lowLeaves = fewer than 5 unused (CHQ-08)",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bankAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bankLabel": {
+            "type": "string"
+          },
+          "firstNo": {
+            "type": "string"
+          },
+          "lastNo": {
+            "type": "string"
+          },
+          "range": {
+            "type": "string"
+          },
+          "leafCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "available": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "lowLeaves": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AccountRequest": {
+        "type": "object",
+        "properties": {
+          "bank": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "branch": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "accountNo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ifsc": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "accountNo",
+          "bank",
+          "ifsc"
+        ]
+      },
+      "AccountResponse": {
+        "type": "object",
+        "description": "accountNo is masked unless the caller holds PII:VIEW",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bank": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "accountNo": {
+            "type": "string"
+          },
+          "ifsc": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
           }
         }
       },
@@ -1502,6 +3553,259 @@
           "name"
         ]
       },
+      "UpdateInvestmentRequest": {
+        "type": "object",
+        "properties": {
+          "terms": {
+            "$ref": "#/components/schemas/TermsRequest"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "UPI",
+              "NEFT"
+            ]
+          },
+          "payoutMode": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "UPI",
+              "NEFT"
+            ]
+          },
+          "remarks": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "securityChequeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "mode",
+          "terms"
+        ]
+      },
+      "OverrideRequest": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": 0
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          }
+        }
+      },
+      "AccountUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "bank": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "branch": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "ifsc": {
+            "type": "string",
+            "minLength": 1
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bank",
+          "ifsc"
+        ]
+      },
+      "Pageable": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "InvestorListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerNo": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameMr": {
+            "type": "string"
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "pan": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PageResponseInvestorListItem": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvestorListItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "InvestmentListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "refNo": {
+            "type": "string"
+          },
+          "investor": {
+            "$ref": "#/components/schemas/InvestorSummary"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PENDING_APPROVAL",
+              "ACTIVE",
+              "NOTICE_GIVEN",
+              "MATURED",
+              "CANCELLED"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "FIXED"
+            ]
+          },
+          "investDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "payoutAmount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "QUARTERLY",
+              "YEARLY",
+              "TWO_YEARLY",
+              "CUSTOM"
+            ]
+          },
+          "maturityDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "maturityAmount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "securityCheque": {
+            "$ref": "#/components/schemas/SecurityCheque"
+          }
+        }
+      },
+      "PageResponseInvestmentListItem": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvestmentListItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "FileLink": {
         "type": "object",
         "properties": {
@@ -1511,6 +3815,52 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "PageResponseLeafResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeafResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AvailableCheque": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "chequeNo": {
+            "type": "string"
+          },
+          "bankAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bankLabel": {
+            "type": "string"
           }
         }
       },

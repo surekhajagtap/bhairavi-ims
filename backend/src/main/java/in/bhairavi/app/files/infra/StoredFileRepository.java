@@ -1,5 +1,6 @@
 package in.bhairavi.app.files.infra;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,4 +19,11 @@ public interface StoredFileRepository extends JpaRepository<StoredFile, UUID> {
             where f.entityType = :entityType and f.entityId = :entityId and f.docType = :docType
             """)
     int maxDocVersion(String entityType, UUID entityId, String docType);
+
+    @Query("""
+            select f from StoredFile f
+            where f.entityType = :entityType and f.entityId = :entityId and f.deletedAt is null
+            order by f.docType, f.docVersion desc
+            """)
+    List<StoredFile> findForEntity(String entityType, UUID entityId);
 }
