@@ -96,6 +96,7 @@ public class InvestmentService {
     public Investment submit(AuthUser actor, UUID id) {
         Investment investment = inScope(actor, EDIT, id);
         requireStatus(investment, "Only a draft can be sent for approval.", InvestmentStatus.DRAFT);
+        requireSecurityCheque(investment);
         investment.submit(clock.instant());
         return investment;
     }
@@ -109,6 +110,7 @@ public class InvestmentService {
         Investment investment = inScope(actor, VIEW, id);
         requireStatus(investment, "This investment is already active.", InvestmentStatus.DRAFT,
                 InvestmentStatus.PENDING_APPROVAL);
+        requireSecurityCheque(investment);
         boolean approval = investment.getStatus() == InvestmentStatus.PENDING_APPROVAL;
         SequenceKey key = investment.getType() == InvestmentType.FIXED ? SequenceKey.FTIN : SequenceKey.MOIN;
         String refNo = numbering.next(key, BusinessTime.today(clock)).text();
@@ -201,6 +203,13 @@ public class InvestmentService {
         long amount = fixed ? i.getMaturityAmount() : i.getAmount();
         cheques.issueSecurityCheque(i.getSecurityChequeId(), i.getId(), to, amount,
                 fixed ? i.getMaturityDate() : null, i.getMaturityDate());
+    }
+
+    private static void requireSecurityCheque(Investment i) {
+        if (i.getSecurityChequeId() == null) {
+            throw ApiException.badRequest(InvestmentErrors.SECURITY_CHEQUE_REQUIRED,
+                    "Choose the security cheque first. It is needed before the investment can be approved.");
+        }
     }
 
     /** A newly chosen cheque must be unused now; keeping the same cheque on an edit is always fine. */

@@ -93,6 +93,12 @@ function InvestmentDetail({ i }: { i: Investment }) {
         </Alert>
       )}
 
+      {(draft || pending) && !i.securityCheque && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          No security cheque chosen yet. {draft && canEdit ? 'Use "Edit draft" to choose one' : 'It must be chosen'} before this investment can be sent
+          for approval or activated.
+        </Alert>
+      )}
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
         {draft && canEdit && (
           <Button variant="outlined" startIcon={<EditIcon />} onClick={() => navigate(`/investments/${i.id}/edit`)}>

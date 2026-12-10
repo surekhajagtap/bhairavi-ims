@@ -245,6 +245,12 @@ public class ChequeService implements ChequeFacade {
         }
         LeafStatus from = l.getStatus();
         l.changeStatus(to, r);
+        // Owner, 8 Dec 2026: red = missing / not found in the record. Cleared when the leaf is found again.
+        if (to == LeafStatus.NOT_PRESENT) {
+            l.colour(LeafColour.RED);
+        } else if (from == LeafStatus.NOT_PRESENT && l.getColour() == LeafColour.RED) {
+            l.colour(null);
+        }
         leaves.flush();
         event(leafId, "STATUS", from, to, r);
         return l;

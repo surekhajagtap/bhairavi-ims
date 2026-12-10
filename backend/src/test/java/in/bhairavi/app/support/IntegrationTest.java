@@ -54,6 +54,7 @@ public abstract class IntegrationTest {
         registry.add("spring.flyway.placeholders.appDbUser", () -> APP_USER);
         registry.add("bhairavi.files.local-dir", () -> "target/test-files");
         registry.add("bhairavi.identity.jwt-secret", () -> "dGVzdC1vbmx5LWp3dC1zZWNyZXQtdGhhdC1pcy1sb25nLWVub3VnaC0xMjM0NTY=");
+        registry.add("bhairavi.jobs.enabled", () -> "false"); // tests run jobs directly with a fixed date
         registry.add("bhairavi.pii.encryption-key", () -> "dGVzdC1vbmx5LXBpaS1rZXktMzItYnl0ZXMtbG9uZyE=");
         registry.add("bhairavi.identity.seed.name", () -> OWNER_NAME);
         registry.add("bhairavi.identity.seed.email", () -> OWNER_EMAIL);

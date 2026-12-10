@@ -261,6 +261,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Employees (everyone except the Super Admin); salary only with EMPLOYEE:SALARY_VIEW (EMP-03) */
+        get: operations["list_3"];
+        put?: never;
+        /** Create an employee: login with the role's default rights + profile (EMP-01) */
+        post: operations["create_3"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["documents_1"];
+        put?: never;
+        /** Upload a document (AADHAAR, PAN, PHOTO, OTHER); a PHOTO becomes the profile photo */
+        post: operations["upload_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cheque-leaves/{id}/status": {
         parameters: {
             query?: never;
@@ -484,6 +519,22 @@ export interface paths {
         patch: operations["overrideAmount"];
         trace?: never;
     };
+    "/api/v1/employees/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_3"];
+        trace?: never;
+    };
     "/api/v1/bank-accounts/{id}": {
         parameters: {
             query?: never;
@@ -527,6 +578,23 @@ export interface paths {
         };
         /** My profile, role, permissions and menu */
         get: operations["me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/employee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My own details and salary (EMP-02) */
+        get: operations["me_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1046,6 +1114,43 @@ export interface components {
             date?: string;
             name?: string;
         };
+        CreateEmployeeRequest: {
+            name: string;
+            mobile: string;
+            /** Format: email */
+            email: string;
+            role: string;
+            /** Format: uuid */
+            reportsTo?: string;
+            password: string;
+            /** Format: date */
+            joiningDate?: string;
+            /** Format: int64 */
+            salary?: number;
+            address?: string;
+        };
+        /** @description salary is null unless the caller holds EMPLOYEE:SALARY_VIEW or it is their own record (salaryVisible) */
+        EmployeeResponse: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            role?: string;
+            mobile?: string;
+            email?: string;
+            /** Format: uuid */
+            reportsTo?: string;
+            active?: boolean;
+            /** Format: date-time */
+            lastLoginAt?: string;
+            /** Format: date */
+            joiningDate?: string;
+            /** Format: int64 */
+            salary?: number;
+            salaryVisible?: boolean;
+            address?: string;
+            /** Format: uuid */
+            photoFileId?: string;
+        };
         StatusRequest: {
             /** @enum {string} */
             status: "AVAILABLE" | "ISSUED" | "STOP_REQUIRED" | "STOPPED" | "NOT_PRESENT" | "RETURNED" | "CANCELLED";
@@ -1223,6 +1328,19 @@ export interface components {
             /** Format: int64 */
             amount?: number;
             reason?: string;
+        };
+        UpdateEmployeeRequest: {
+            name: string;
+            mobile: string;
+            /** Format: email */
+            email: string;
+            /** Format: uuid */
+            reportsTo?: string;
+            /** Format: date */
+            joiningDate?: string;
+            /** Format: int64 */
+            salary?: number;
+            address?: string;
         };
         AccountUpdateRequest: {
             bank: string;
@@ -1884,6 +2002,103 @@ export interface operations {
             };
         };
     };
+    list_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EmployeeResponse"][];
+                };
+            };
+        };
+    };
+    create_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEmployeeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EmployeeResponse"];
+                };
+            };
+        };
+    };
+    documents_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FileInfo"][];
+                };
+            };
+        };
+    };
+    upload_2: {
+        parameters: {
+            query: {
+                docType: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FileInfo"];
+                };
+            };
+        };
+    };
     status: {
         parameters: {
             query?: never;
@@ -2320,6 +2535,54 @@ export interface operations {
             };
         };
     };
+    get_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EmployeeResponse"];
+                };
+            };
+        };
+    };
+    update_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEmployeeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EmployeeResponse"];
+                };
+            };
+        };
+    };
     updateAccount: {
         parameters: {
             query?: never;
@@ -2384,6 +2647,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeView"];
+                };
+            };
+        };
+    };
+    me_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EmployeeResponse"];
                 };
             };
         };

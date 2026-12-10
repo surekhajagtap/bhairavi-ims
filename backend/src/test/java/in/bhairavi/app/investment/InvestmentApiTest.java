@@ -106,7 +106,7 @@ class InvestmentApiTest extends IntegrationTest {
         mvc.perform(post("/api/v1/investments/" + id + "/activate").with(bearer(emp.token)))
                 .andExpect(status().isForbidden());
         postOk("/api/v1/investments/" + id + "/submit", emp.token, Map.of());
-        send(patch("/api/v1/investments/" + id), emp.token, updateBody(sampleTerms()))
+        send(patch("/api/v1/investments/" + id), emp.token, updateBody(sampleTerms(), null))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("INVESTMENT_STATUS_NOT_ALLOWED"));
 
@@ -121,7 +121,8 @@ class InvestmentApiTest extends IntegrationTest {
 
         Map<String, Object> fixed = sampleTerms();
         fixed.put("rateBp", 150);
-        JsonNode edited = json.readTree(send(patch("/api/v1/investments/" + id), emp.token, updateBody(fixed))
+        String cheque = draft.get("securityCheque").get("id").asString();
+        JsonNode edited = json.readTree(send(patch("/api/v1/investments/" + id), emp.token, updateBody(fixed, cheque))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         assertThat(edited.get("payoutAmount").asLong()).isEqualTo(1_500_000L);
         postOk("/api/v1/investments/" + id + "/submit", emp.token, Map.of());
@@ -185,6 +186,25 @@ class InvestmentApiTest extends IntegrationTest {
         assertThat(numbers.get(7) - numbers.get(0)).isEqualTo(7); // consecutive: no gaps
     }
 
+    @Test
+    void securityChequeIsNeededBeforeApprovalButNotForADraft() throws Exception {
+        TestUser emp = staff("EMPLOYEE", null);
+        String investor = investor(emp.token);
+        Map<String, Object> noCheque = Map.of("investorId", investor, "terms", sampleTerms(), "mode", "NEFT");
+        String id = created(emp.token, noCheque).get("id").asString(); // a draft may be saved without it
+
+        send(post("/api/v1/investments/" + id + "/submit"), emp.token, Map.of())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("SECURITY_CHEQUE_REQUIRED"));
+        send(post("/api/v1/investments/" + id + "/activate"), owner, Map.of())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("SECURITY_CHEQUE_REQUIRED"));
+
+        send(patch("/api/v1/investments/" + id), emp.token, updateBody(sampleTerms(), cheque())).andExpect(status().isOk());
+        assertThat(postOk("/api/v1/investments/" + id + "/submit", emp.token, Map.of()).get("status").asString())
+                .isEqualTo("PENDING_APPROVAL");
+    }
+
     // ------------------------------------------------------------------------------------------ INVT-03
 
     @Test
@@ -194,7 +214,7 @@ class InvestmentApiTest extends IntegrationTest {
         String id = created(owner, investmentBody(investor, sampleTerms())).get("id").asString();
         postOk("/api/v1/investments/" + id + "/activate", owner, Map.of());
 
-        send(patch("/api/v1/investments/" + id), owner, updateBody(sampleTerms()))
+        send(patch("/api/v1/investments/" + id), owner, updateBody(sampleTerms(), null))
                 .andExpect(status().isConflict());
         send(patch("/api/v1/investments/" + id + "/payout-amount"), owner, Map.of("amount", 2_100_000L))
                 .andExpect(status().isBadRequest())
@@ -252,7 +272,7 @@ class InvestmentApiTest extends IntegrationTest {
                 get("/api/v1/investments"),
                 json(post("/api/v1/investments"), investmentBody(investor, sampleTerms())),
                 get("/api/v1/investments/" + id),
-                json(patch("/api/v1/investments/" + id), updateBody(sampleTerms())),
+                json(patch("/api/v1/investments/" + id), updateBody(sampleTerms(), null)),
                 post("/api/v1/investments/" + id + "/submit"),
                 post("/api/v1/investments/" + id + "/activate"),
                 json(post("/api/v1/investments/" + id + "/reject"), Map.of("reason", "x")),
@@ -334,12 +354,34 @@ class InvestmentApiTest extends IntegrationTest {
         return t;
     }
 
-    private static Map<String, Object> investmentBody(String investorId, Map<String, Object> terms) {
-        return Map.of("investorId", investorId, "terms", terms, "mode", "NEFT", "payoutMode", "UPI");
+    /** Investment with a fresh unused security cheque (compulsory for approval, owner 8 Dec 2026). */
+    private Map<String, Object> investmentBody(String investorId, Map<String, Object> terms) throws Exception {
+        return Map.of("investorId", investorId, "terms", terms, "mode", "NEFT", "payoutMode", "UPI",
+                "securityChequeId", cheque());
     }
 
-    private static Map<String, Object> updateBody(Map<String, Object> terms) {
-        return Map.of("terms", terms, "mode", "NEFT", "payoutMode", "UPI");
+    private static Map<String, Object> updateBody(Map<String, Object> terms, String chequeId) {
+        Map<String, Object> b = new HashMap<>(Map.of("terms", terms, "mode", "NEFT", "payoutMode", "UPI"));
+        if (chequeId != null) {
+            b.put("securityChequeId", chequeId);
+        }
+        return b;
+    }
+
+    private String bankAccount;
+
+    /** One unused cheque leaf in a one-leaf book of a test bank account. */
+    private String cheque() throws Exception {
+        if (bankAccount == null) {
+            bankAccount = json.readTree(send(post("/api/v1/bank-accounts"), owner, Map.of("bank", "Test Bank",
+                    "accountNo", "4" + String.format("%010d", SEQ.incrementAndGet() + 7_000_000L), "ifsc", "SBIN0001234"))
+                    .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asString();
+        }
+        String no = String.valueOf(500_000 + SEQ.incrementAndGet());
+        String book = json.readTree(send(post("/api/v1/cheque-books"), owner, Map.of("bankAccountId", bankAccount,
+                "firstNo", no, "lastNo", no)).andExpect(status().isCreated()).andReturn().getResponse()
+                .getContentAsString()).get("id").asString();
+        return getJson("/api/v1/cheque-leaves?bookId=" + book, owner).get("content").get(0).get("id").asString();
     }
 
     private JsonNode created(String token, Object body) throws Exception {

@@ -25,6 +25,10 @@ const InvestmentDetailPage = lazy(() =>
   import('../features/investments/InvestmentDetailPage').then((m) => ({ default: m.InvestmentDetailPage })),
 );
 const ChequesPage = lazy(() => import('../features/cheques/ChequesPage').then((m) => ({ default: m.ChequesPage })));
+const EmployeesPage = lazy(() => import('../features/employees/EmployeesPage').then((m) => ({ default: m.EmployeesPage })));
+const EmployeeDetailPage = lazy(() =>
+  import('../features/employees/EmployeeDetailPage').then((m) => ({ default: m.EmployeeDetailPage })),
+);
 const AuditLogPage = lazy(() => import('../features/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage })));
 
 const guarded = (menuKey: string, element: ReactNode) => <RequireMenu menuKey={menuKey}>{element}</RequireMenu>;
@@ -60,7 +64,8 @@ export const routes: RouteObject[] = [
       { path: 'cheques', element: guarded('cheques', <ChequesPage />) },
       soon('tasks', 'To-dos', 'week 3'),
       soon('attendance', 'Attendance', 'week 4'),
-      soon('employees', 'Employees', 'week 3'),
+      { path: 'employees', element: guarded('employees', <EmployeesPage />) },
+      { path: 'employees/:id', element: guarded('employees', <EmployeeDetailPage />) },
       soon('reports', 'Reports', 'week 4'),
       { path: '*', element: <Navigate to="/" replace /> },
     ],

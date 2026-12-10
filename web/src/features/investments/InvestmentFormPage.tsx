@@ -89,6 +89,13 @@ function InvestmentFormView({ investment }: { investment?: Investment }) {
     form.handleSubmit(async (values) => {
       const t = toTerms(values);
       if (!t) return;
+      if (mode !== 'draft' && !values.securityChequeId) {
+        form.setError('securityChequeId', {
+          message: 'Choose the security cheque. It is needed before the investment can be approved. You can also save as draft and add it later.',
+        });
+        document.getElementById('security-cheque')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
       setSaving(mode);
       setError(null);
       try {
@@ -290,7 +297,15 @@ function InvestmentFormView({ investment }: { investment?: Investment }) {
                 control={form.control}
                 name="securityChequeId"
                 render={({ field }) => (
-                  <SecurityChequePicker value={field.value} current={investment?.securityCheque} onChange={field.onChange} />
+                  <SecurityChequePicker
+                    value={field.value}
+                    current={investment?.securityCheque}
+                    error={errors.securityChequeId?.message}
+                    onChange={(id) => {
+                      field.onChange(id);
+                      form.clearErrors('securityChequeId');
+                    }}
+                  />
                 )}
               />
             </Grid>
@@ -347,7 +362,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** INVT-05: choose an unused firm cheque; it is issued to the investor and locked when the investment is activated. */
-function SecurityChequePicker(props: { value: string; current?: Investment['securityCheque']; onChange(id: string): void }) {
+function SecurityChequePicker(props: { value: string; current?: Investment['securityCheque']; error?: string; onChange(id: string): void }) {
   const cheques = useAvailableCheques();
   const options = [
     ...(props.current && !(cheques.data ?? []).some((c) => c.id === props.current?.id)
@@ -368,11 +383,14 @@ function SecurityChequePicker(props: { value: string; current?: Investment['secu
       renderInput={(p) => (
         <TextField
           {...p}
-          label="Security cheque"
+          id="security-cheque"
+          label="Security cheque *"
+          error={!!props.error}
           helperText={
-            cheques.error
+            props.error ??
+            (cheques.error
               ? 'Cheques could not be loaded.'
-              : 'Optional. Locked when the investment is activated: monthly = principal with date BLANK; fixed term = maturity amount dated on maturity.'
+              : 'Needed before sending for approval or activating. Locked on activation: monthly = principal, date BLANK; fixed term = maturity amount dated on maturity.')
           }
         />
       )}

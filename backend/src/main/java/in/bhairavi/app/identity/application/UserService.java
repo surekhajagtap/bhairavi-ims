@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import in.bhairavi.app.identity.IdentityFacade;
+import in.bhairavi.app.identity.NewLogin;
 import in.bhairavi.app.identity.UserSummary;
 import in.bhairavi.app.identity.domain.AppUser;
 import in.bhairavi.app.identity.domain.Role;
@@ -131,14 +132,43 @@ public class UserService implements IdentityFacade {
     @Transactional(readOnly = true)
     public Optional<UserSummary> findUser(UUID userId) {
         return users.findById(userId).filter(u -> u.getDeletedAt() == null)
-                .map(u -> new UserSummary(u.getId(), u.getName(), u.getRole().name(), u.getEmail(), u.getReportsTo(),
-                        u.isActive()));
+                .map(UserService::summary);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<UUID> teamMemberIds(UUID managerId) {
         return users.findTeamIds(managerId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserSummary> listUsers() {
+        return users.findAllActiveRecords().stream().map(UserService::summary).toList();
+    }
+
+    @Override
+    @Transactional
+    public UUID createLogin(AuthUser actor, NewLogin login) {
+        Role role;
+        try {
+            role = Role.valueOf(login.role());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw ApiException.badRequest(IdentityErrors.ROLE_NOT_ALLOWED, "Choose a role.");
+        }
+        return create(actor, new NewUser(login.name(), login.mobile(), login.email(), role, login.reportsTo(),
+                login.password())).getId();
+    }
+
+    @Override
+    @Transactional
+    public void updateLogin(AuthUser actor, UUID userId, String name, String mobile, String email, UUID reportsTo) {
+        update(actor, userId, new ProfileChange(name, mobile, email, reportsTo));
+    }
+
+    private static UserSummary summary(AppUser u) {
+        return new UserSummary(u.getId(), u.getName(), u.getRole().name(), u.getEmail(), u.getReportsTo(),
+                u.isActive(), u.getMobile(), u.getLastLoginAt());
     }
 
     // ------------------------------------------------------------------------------------------ rules

@@ -9,6 +9,7 @@ import { emptyForm, toTerms } from './form';
 
 const INVESTOR = '00000000-0000-7000-8000-0000000000c1';
 const INV = '00000000-0000-7000-8000-0000000000c2';
+const CHEQUE = '00000000-0000-7000-8000-0000000000c3';
 
 const menu = [
   { key: 'home', label: 'Home' },
@@ -82,6 +83,7 @@ describe('investment screens (INVT-01..04, approval)', () => {
       [`GET /api/v1/investors/${INVESTOR}`]: { body: { id: INVESTOR, customerNo: 'C0001', nameEn: 'Ramesh Patil', mobile: '9876543210' } },
       'GET /api/v1/investors': { body: { content: [{ id: INVESTOR, customerNo: 'C0001', nameEn: 'Ramesh Patil', mobile: '9876543210' }], totalElements: 1 } },
       'POST /api/v1/investments/preview': { body: preview },
+      'GET /api/v1/cheque-leaves/available': { body: [{ id: CHEQUE, chequeNo: '006276', bankLabel: 'SBI · XXXXXXX1234' }] },
       'POST /api/v1/investments': ({ body }) => {
         created = body as Record<string, unknown>;
         return { status: 201, body: investment() };
@@ -105,11 +107,19 @@ describe('investment screens (INVT-01..04, approval)', () => {
     expect(within(card).getByText('दहा लाख रुपये मात्र')).toBeInTheDocument();
     expect(screen.getByLabelText('First payout date')).toHaveValue('2025-09-06');
 
+    // The security cheque is compulsory before approval (owner, 8 Dec 2026).
+    await user.click(screen.getByRole('button', { name: 'Save and send for approval' }));
+    expect(await screen.findByText(/Choose the security cheque/)).toBeInTheDocument();
+    expect(created).toBeNull();
+    await user.click(screen.getByLabelText(/Security cheque/));
+    await user.click(await screen.findByRole('option', { name: /Cheque 006276/ }));
+
     await user.click(screen.getByRole('button', { name: 'Save and send for approval' }));
     expect(await screen.findByText(/Waiting for an Admin to approve/)).toBeInTheDocument();
     expect(created).toMatchObject({
       investorId: INVESTOR,
       mode: 'NEFT',
+      securityChequeId: CHEQUE,
       terms: { type: 'MONTHLY', amount: 100_000_000, rateBp: 200, rateBasis: 'PER_MONTH', payoutDay: 6, investDate: '2025-08-27' },
     });
     expect(created!.terms).not.toHaveProperty('firstPayoutDate'); // automatic date is left to the server

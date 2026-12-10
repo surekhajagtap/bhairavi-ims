@@ -1,6 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { api, unwrap } from '../../api/client';
 import { Button, colors } from '../../components/ui';
 import { useAuth } from '../auth/AuthProvider';
 
@@ -11,9 +13,19 @@ const ROLE_LABELS: Record<string, string> = {
   EMPLOYEE: 'Employee',
 };
 
-/** Week 1 Home: who is logged in. Attendance, today's work and alerts arrive in weeks 3–4 (TRD build plan). */
+const INR = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+
+/** "2026-12-01" → "01/12/2026" without time-zone shifts. */
+const date = (iso?: string) => (iso ? iso.split('-').reverse().join('/') : '—');
+
+/** Home (EMP-02): who is logged in, joining date and monthly salary. Attendance and today's work arrive next. */
 export function HomeScreen() {
   const { me, logout } = useAuth();
+  const mine = useQuery({
+    queryKey: ['me', 'employee'],
+    queryFn: () => unwrap(api.GET('/api/v1/me/employee')),
+    enabled: me?.role !== 'SUPER_ADMIN',
+  });
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -22,6 +34,14 @@ export function HomeScreen() {
         <View style={styles.card}>
           <Text style={styles.row}>Mobile: {me?.mobile}</Text>
           <Text style={styles.row}>Email: {me?.email}</Text>
+          {mine.data && (
+            <>
+              <Text style={styles.row}>Joined: {date(mine.data.joiningDate)}</Text>
+              <Text style={styles.row}>
+                Monthly salary: {mine.data.salary == null ? 'Not set' : INR.format(mine.data.salary / 100)}
+              </Text>
+            </>
+          )}
         </View>
         <View style={styles.card}>
           <Text style={styles.muted}>Attendance check-in, today&apos;s work and alerts will appear here soon.</Text>

@@ -179,8 +179,10 @@ class ChequeApiTest extends IntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("REMARK_REQUIRED"));
         changeStatus(unused, "NOT_PRESENT", "Leaf torn out").andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("NOT_PRESENT"));
-        changeStatus(unused, "AVAILABLE", "Found it").andExpect(status().isOk());
+                .andExpect(jsonPath("$.status").value("NOT_PRESENT"))
+                .andExpect(jsonPath("$.colour").value("RED")); // owner: red = missing / not found
+        changeStatus(unused, "AVAILABLE", "Found it").andExpect(status().isOk())
+                .andExpect(jsonPath("$.colour").doesNotExist());
 
         String issued = firstAvailable(book);
         issue(issued, "Shinde").andExpect(status().isOk());

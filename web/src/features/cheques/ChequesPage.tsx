@@ -237,7 +237,8 @@ function Register() {
         />
       </Paper>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-        Row colours (green / red) are set from the ⋮ menu and appear the same in the Excel download.
+        Red = missing / not found (set automatically when a cheque is marked "Not in book"). Green = returned properly and the
+        investment is done (set from the ⋮ menu until the return flow arrives). The Excel download uses the same colours.
       </Typography>
 
       <Menu open={Boolean(menu)} anchorEl={menu?.el} onClose={() => setMenu(null)}>

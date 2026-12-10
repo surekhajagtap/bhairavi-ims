@@ -9,6 +9,7 @@ const MESSAGES: Record<string, string> = {
   OTP_EXPIRED: 'That code has expired. Please log in again to get a new one.',
   FORBIDDEN: 'You do not have the right to do this.',
   HTTP_403: 'You do not have the right to do this.',
+  SECURITY_CHEQUE_REQUIRED: 'Choose the security cheque first. Open "Edit draft" and pick an unused cheque.',
   NAME_MR_INVALID: 'Type the Marathi name in Marathi letters, e.g. सुरेखा जगताप.',
   INVESTOR_NOT_FOUND: 'Investor not found, or not in your list.',
   INVESTOR_DOC_TYPE_INVALID: 'Choose a document type.',

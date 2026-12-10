@@ -61,11 +61,19 @@ public final class ReturnCalculator {
     }
 
     public static Calculation calculate(Terms t) {
+        return calculate(t, null);
+    }
+
+    /**
+     * Same, with open-tenure rows up to {@code openUntil} instead of the first 12 months (used by the nightly job that
+     * keeps the next 12 months of payout rows, TRD 6.1). Fixed tenures always run to maturity.
+     */
+    public static Calculation calculate(Terms t, LocalDate openUntil) {
         require(t.type() != null, "Choose the investment type.");
         require(t.amount() > 0, "The amount must be more than zero.");
         require(t.investDate() != null, "Enter the investment date.");
         require(t.tenureType() != null, "Choose the tenure.");
-        return t.type() == InvestmentType.FIXED ? fixedTerm(t) : monthlyReturn(t);
+        return t.type() == InvestmentType.FIXED ? fixedTerm(t) : monthlyReturn(t, openUntil);
     }
 
     // ------------------------------------------------------------------------------------------ fixed term
@@ -90,7 +98,7 @@ public final class ReturnCalculator {
 
     // ------------------------------------------------------------------------------------------ monthly return
 
-    private static Calculation monthlyReturn(Terms t) {
+    private static Calculation monthlyReturn(Terms t, LocalDate openUntil) {
         require(t.rateBp() != null && t.rateBp() > 0, "Enter the rate of return.");
         require(t.rateBasis() != null, "Choose whether the rate is per month or per year.");
         require(t.frequency() != null, "Choose how often returns are paid.");
@@ -120,7 +128,8 @@ public final class ReturnCalculator {
         } else {
             require(t.noticeDays() == null || t.noticeDays() >= 0, "Notice days cannot be negative.");
         }
-        LocalDate until = maturity != null ? maturity : t.investDate().plusMonths(OPEN_HORIZON_MONTHS);
+        LocalDate until = maturity != null ? maturity
+                : openUntil != null ? openUntil : t.investDate().plusMonths(OPEN_HORIZON_MONTHS);
 
         List<Row> rows = new ArrayList<>();
         for (int k = 0; k < MAX_ROWS; k++) {

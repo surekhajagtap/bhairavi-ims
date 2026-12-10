@@ -11,4 +11,17 @@ public interface IdentityFacade {
 
     /** Ids of users whose reportsTo is this manager (PRD section 2: Manager's team). */
     List<UUID> teamMemberIds(UUID managerId);
+
+    /** All users that are not deleted (active and inactive), by name. */
+    List<UserSummary> listUsers();
+
+    /**
+     * Creates a login with the role's default rights. The actor may only create roles they manage (same rules as
+     * POST /users); errors are the identity module's (MOBILE_TAKEN, EMAIL_TAKEN, ROLE_NOT_ALLOWED, …).
+     */
+    UUID createLogin(in.bhairavi.app.shared.security.AuthUser actor, NewLogin login);
+
+    /** Changes name, mobile, email and reports-to of a login, with the same rules as PATCH /users/{id}. */
+    void updateLogin(in.bhairavi.app.shared.security.AuthUser actor, UUID userId, String name, String mobile,
+            String email, UUID reportsTo);
 }
