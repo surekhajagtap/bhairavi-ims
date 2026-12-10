@@ -271,6 +271,48 @@
         }
       }
     },
+    "/api/v1/payouts/{id}/paid": {
+      "post": {
+        "tags": [
+          "Payouts"
+        ],
+        "summary": "Mark paid: full amount, date, mode and UTR / cheque no. (PAY-02)",
+        "operationId": "paid",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaidRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/investors": {
       "get": {
         "tags": [
@@ -1738,6 +1780,101 @@
         }
       }
     },
+    "/api/v1/payouts": {
+      "get": {
+        "tags": [
+          "Payouts"
+        ],
+        "summary": "Payouts in my scope by due date: today, this week, this month, overdue or all (PAY-03)",
+        "operationId": "list_4",
+        "parameters": [
+          {
+            "name": "due",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "ALL",
+              "enum": [
+                "TODAY",
+                "WEEK",
+                "MONTH",
+                "OVERDUE",
+                "ALL"
+              ]
+            }
+          },
+          {
+            "name": "investorId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "investmentId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index (0..N)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "dueDate,ASC",
+                "refNo,ASC"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponsePayoutResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me": {
       "get": {
         "tags": [
@@ -2574,6 +2711,129 @@
           }
         }
       },
+      "PaidRequest": {
+        "type": "object",
+        "properties": {
+          "paidOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "UPI",
+              "NEFT",
+              "PHONEPE"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 0
+          },
+          "remark": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "mode",
+          "paidOn"
+        ]
+      },
+      "InvestorSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerNo": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameMr": {
+            "type": "string"
+          }
+        }
+      },
+      "PayoutResponse": {
+        "type": "object",
+        "description": "status OVERDUE also for DUE rows already past their date (before the nightly job runs); daysOverdue > 0 then",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "investmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "refNo": {
+            "type": "string"
+          },
+          "investor": {
+            "$ref": "#/components/schemas/InvestorSummary"
+          },
+          "seqNo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "RETURN",
+              "MATURITY"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DUE",
+              "PAID",
+              "OVERDUE",
+              "SKIPPED"
+            ]
+          },
+          "daysOverdue": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "paidOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "paidMode": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "UPI",
+              "NEFT",
+              "PHONEPE"
+            ]
+          },
+          "paidRef": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          }
+        }
+      },
       "InvestorRequest": {
         "type": "object",
         "description": "Investor fields. On update, aadhaar / pan / bankAccount: omit (null) to keep the stored value, empty string to clear it.",
@@ -2833,7 +3093,8 @@
               "CASH",
               "CHEQUE",
               "UPI",
-              "NEFT"
+              "NEFT",
+              "PHONEPE"
             ]
           },
           "payoutMode": {
@@ -2842,7 +3103,8 @@
               "CASH",
               "CHEQUE",
               "UPI",
-              "NEFT"
+              "NEFT",
+              "PHONEPE"
             ]
           },
           "remarks": {
@@ -2992,7 +3254,8 @@
               "CASH",
               "CHEQUE",
               "UPI",
-              "NEFT"
+              "NEFT",
+              "PHONEPE"
             ]
           },
           "rateBp": {
@@ -3041,7 +3304,8 @@
               "CASH",
               "CHEQUE",
               "UPI",
-              "NEFT"
+              "NEFT",
+              "PHONEPE"
             ]
           },
           "payoutAmount": {
@@ -3117,24 +3381,6 @@
           },
           "securityCheque": {
             "$ref": "#/components/schemas/SecurityCheque"
-          }
-        }
-      },
-      "InvestorSummary": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "customerNo": {
-            "type": "string"
-          },
-          "nameEn": {
-            "type": "string"
-          },
-          "nameMr": {
-            "type": "string"
           }
         }
       },
@@ -3904,7 +4150,8 @@
               "CASH",
               "CHEQUE",
               "UPI",
-              "NEFT"
+              "NEFT",
+              "PHONEPE"
             ]
           },
           "payoutMode": {
@@ -3913,7 +4160,8 @@
               "CASH",
               "CHEQUE",
               "UPI",
-              "NEFT"
+              "NEFT",
+              "PHONEPE"
             ]
           },
           "remarks": {
@@ -4014,6 +4262,33 @@
           "bank",
           "ifsc"
         ]
+      },
+      "PageResponsePayoutResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "Pageable": {
         "type": "object",

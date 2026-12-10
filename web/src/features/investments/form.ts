@@ -10,7 +10,7 @@ export type InvestmentForm = {
   type: 'MONTHLY' | 'FIXED';
   investDate: string;
   amount: string;
-  mode: 'CASH' | 'CHEQUE' | 'UPI' | 'NEFT';
+  mode: 'CASH' | 'CHEQUE' | 'UPI' | 'NEFT' | 'PHONEPE';
   rate: string;
   rateBasis: 'PER_MONTH' | 'PER_YEAR';
   frequency: 'MONTHLY' | 'QUARTERLY' | 'YEARLY' | 'TWO_YEARLY' | 'CUSTOM';
@@ -25,7 +25,7 @@ export type InvestmentForm = {
   tenureMonths: string;
   /** Fixed term: maturity amount typed directly ('' = calculate from the rate). */
   maturityAmount: string;
-  payoutMode: '' | 'CASH' | 'CHEQUE' | 'UPI' | 'NEFT';
+  payoutMode: '' | 'CASH' | 'CHEQUE' | 'UPI' | 'NEFT' | 'PHONEPE';
   remarks: string;
   /** '' = none chosen. Issued and locked when the investment is activated (INVT-05). */
   securityChequeId: string;
@@ -49,7 +49,7 @@ export function emptyForm(investorId = ''): InvestmentForm {
     noticeDays: '',
     tenureMonths: '',
     maturityAmount: '',
-    payoutMode: 'UPI',
+    payoutMode: 'PHONEPE',
     remarks: '',
     securityChequeId: '',
   };
@@ -142,7 +142,7 @@ export const investmentSchema = z
     type: z.enum(['MONTHLY', 'FIXED']),
     investDate: z.string().min(1, 'Enter the investment date'),
     amount: z.string().refine((s) => (rupeesToPaise(s) ?? 0) > 0, 'Enter the amount in rupees, e.g. 1000000'),
-    mode: z.enum(['CASH', 'CHEQUE', 'UPI', 'NEFT']),
+    mode: z.enum(['CASH', 'CHEQUE', 'UPI', 'NEFT', 'PHONEPE']),
     rate: z.string().refine((s) => s.trim() === '' || (percentToBp(s) ?? 0) > 0, 'Enter the rate in %, e.g. 2 or 1.5'),
     rateBasis: z.enum(['PER_MONTH', 'PER_YEAR']),
     frequency: z.enum(['MONTHLY', 'QUARTERLY', 'YEARLY', 'TWO_YEARLY', 'CUSTOM']),
@@ -154,7 +154,7 @@ export const investmentSchema = z
     noticeDays: wholeNumber(0, 3650, 'Enter the number of days'),
     tenureMonths: wholeNumber(1, 600, 'Months from 1 to 600'),
     maturityAmount: z.string().refine((s) => s.trim() === '' || (rupeesToPaise(s) ?? 0) > 0, 'Enter the amount in rupees'),
-    payoutMode: z.enum(['', 'CASH', 'CHEQUE', 'UPI', 'NEFT']),
+    payoutMode: z.enum(['', 'CASH', 'CHEQUE', 'UPI', 'NEFT', 'PHONEPE']),
     remarks: z.string().max(2000),
     securityChequeId: z.string(),
   })

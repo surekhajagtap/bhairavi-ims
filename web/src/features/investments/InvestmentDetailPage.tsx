@@ -33,6 +33,7 @@ import { formatDate, formatDateTime } from '../../lib/format';
 import { formatRupees, paiseToInput, rupeesToPaise } from '../../lib/money';
 import { useInvestment, useInvestmentAction, type Investment } from './api';
 import { BASIS, MODE, STATUS, TYPE, frequencyText } from './labels';
+import { PayoutTable } from '../payouts/PayoutTable';
 import { PreviewCard } from './PreviewCard';
 
 export function InvestmentDetailPage() {
@@ -157,9 +158,13 @@ function InvestmentDetail({ i }: { i: Investment }) {
               ]}
             />
           </Paper>
-          <Alert severity="info" sx={{ mt: 2 }}>
-            The printable investment note and payout reminders are added in week 3.
-          </Alert>
+          {i.status === 'ACTIVE' ? (
+            <PayoutTable investmentId={i.id!} title="Payout schedule" />
+          ) : (
+            <Alert severity="info" sx={{ mt: 2 }}>
+              The payout schedule is created when the investment is activated. The printable note comes with a later step.
+            </Alert>
+          )}
         </Grid>
         <Grid size={{ xs: 12, md: 5 }}>
           <PreviewCard preview={i.calculation} periodText={frequencyText(i.frequency, i.customEvery, i.customUnit)} title="Returns and schedule" />

@@ -3,7 +3,6 @@ import DeleteIcon from '@mui/icons-material/DeleteOutlined';
 import EditIcon from '@mui/icons-material/Edit';
 import UploadIcon from '@mui/icons-material/Upload';
 import {
-  Alert,
   Box,
   Button,
   Chip,
@@ -44,6 +43,7 @@ import {
   type SavedInvestor,
 } from './api';
 import { InvestorInvestments } from '../investments/InvestorInvestments';
+import { PayoutTable } from '../payouts/PayoutTable';
 import { formatAadhaar } from './format';
 import { InvestorFormDialog } from './InvestorFormDialog';
 
@@ -158,9 +158,7 @@ function InvestorDetail({ investor }: { investor: Investor }) {
           </Paper>
           <Documents investorId={investor.id!} canUpload={can('INVESTOR:EDIT') && can('FILE:UPLOAD')} canOpen={can('FILE:VIEW')} />
           <InvestorInvestments investorId={investor.id!} />
-          <Alert severity="info" sx={{ mt: 2 }}>
-            Payouts of this investor appear here once the payout module is built (week 3).
-          </Alert>
+          <PayoutTable investorId={investor.id!} title="Payouts" showInvestment />
         </Grid>
       </Grid>
       {editing && <InvestorFormDialog investor={investor} onClose={() => setEditing(false)} onSaved={saved} />}

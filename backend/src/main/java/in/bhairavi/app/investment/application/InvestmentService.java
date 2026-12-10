@@ -21,6 +21,7 @@ import in.bhairavi.app.investment.domain.ReturnCalculator.Calculation;
 import in.bhairavi.app.investment.infra.InvestmentRepository;
 import in.bhairavi.app.investor.InvestorFacade;
 import in.bhairavi.app.investor.InvestorRef;
+import in.bhairavi.app.payout.PayoutFacade;
 import in.bhairavi.app.shared.error.ApiException;
 import in.bhairavi.app.shared.numbering.NumberingService;
 import in.bhairavi.app.shared.numbering.SequenceKey;
@@ -53,10 +54,12 @@ public class InvestmentService {
     private final NumberingService numbering;
     private final AuditFacade audit;
     private final ChequeFacade cheques;
+    private final PayoutFacade payouts;
     private final Clock clock;
 
     InvestmentService(InvestmentRepository repository, InvestorFacade investors, IdentityFacade identity,
-            NumberingService numbering, AuditFacade audit, ChequeFacade cheques, Clock clock) {
+            NumberingService numbering, AuditFacade audit, ChequeFacade cheques, PayoutFacade payouts, Clock clock) {
+        this.payouts = payouts;
         this.cheques = cheques;
         this.repository = repository;
         this.investors = investors;
@@ -117,6 +120,7 @@ public class InvestmentService {
         issueSecurityCheque(investment);
         investment.activate(refNo, actor.userId(), clock.instant());
         repository.flush();
+        createPayouts(investment); // PAY-01: same transaction as the Ref. No. and the security cheque
         if (approval) {
             audit.record("APPROVE", ENTITY_TYPE, investment.getId(), null, Map.of("refNo", refNo));
         }
@@ -148,6 +152,11 @@ public class InvestmentService {
                     "The maturity amount cannot be less than the amount invested.");
         }
         investment.overrideAmount(amount, requireReason(reason));
+        if (investment.getStatus() == InvestmentStatus.ACTIVE) {
+            // Only rows not paid yet and due from today change; paid history stays as it was.
+            payouts.changeUnpaidAmount(investment.getId(),
+                    investment.getType() == InvestmentType.FIXED ? "MATURITY" : "RETURN", amount, BusinessTime.today(clock));
+        }
         return investment;
     }
 
@@ -186,7 +195,31 @@ public class InvestmentService {
         return investment.getSecurityChequeId() == null ? Optional.empty() : cheques.find(investment.getSecurityChequeId());
     }
 
+    /**
+     * Nightly (TRD 6.1): every active open-tenure investment keeps payout rows for the next 12 months.
+     * Returns how many rows were added.
+     */
+    @Transactional
+    public int extendOpenSchedules() {
+        int added = 0;
+        for (Investment i : repository.findActiveOpen()) {
+            added += createPayouts(i);
+        }
+        return added;
+    }
+
     // ------------------------------------------------------------------------------------------ helpers
+
+    /** Payout rows up to 12 months after today (or the investment date, if later); existing rows untouched. */
+    private int createPayouts(Investment i) {
+        java.time.LocalDate today = BusinessTime.today(clock);
+        java.time.LocalDate from = i.getInvestDate().isAfter(today) ? i.getInvestDate() : today;
+        Calculation c = ReturnCalculator.calculate(i.terms(), from.plusMonths(12));
+        List<PayoutFacade.ScheduleRow> rows = c.schedule().stream()
+                .map(r -> new PayoutFacade.ScheduleRow(r.seq(), r.dueDate(), r.amount(), r.kind().name()))
+                .toList();
+        return payouts.addSchedule(i.getId(), i.getInvestorId(), i.getCreatedBy(), i.getRefNo(), rows);
+    }
 
     /**
      * INVT-05 / TRD 6.3: the security cheque is issued and locked in the activation transaction; if someone issued it

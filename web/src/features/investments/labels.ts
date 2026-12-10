@@ -12,7 +12,7 @@ export const STATUS: Record<string, { label: string; color: ChipProps['color'] }
 
 export const TYPE: Record<string, string> = { MONTHLY: 'Monthly return', FIXED: 'Fixed term' };
 
-export const MODE: Record<string, string> = { CASH: 'Cash', CHEQUE: 'Cheque', UPI: 'UPI', NEFT: 'NEFT / bank transfer' };
+export const MODE: Record<string, string> = { CASH: 'Cash', CHEQUE: 'Cheque', UPI: 'UPI', NEFT: 'NEFT / bank transfer', PHONEPE: 'PhonePe' };
 
 export const FREQUENCY: Record<string, string> = {
   MONTHLY: 'Every month',

@@ -105,6 +105,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payouts/{id}/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark paid: full amount, date, mode and UTR / cheque no. (PAY-02) */
+        post: operations["paid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/investors": {
         parameters: {
             query?: never;
@@ -569,6 +586,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payouts in my scope by due date: today, this week, this month, overdue or all (PAY-03) */
+        get: operations["list_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -859,6 +893,48 @@ export interface components {
             /** Format: int32 */
             updated?: number;
         };
+        PaidRequest: {
+            /** Format: date */
+            paidOn: string;
+            /** @enum {string} */
+            mode: "CASH" | "CHEQUE" | "UPI" | "NEFT" | "PHONEPE";
+            ref?: string;
+            remark?: string;
+        };
+        InvestorSummary: {
+            /** Format: uuid */
+            id?: string;
+            customerNo?: string;
+            nameEn?: string;
+            nameMr?: string;
+        };
+        /** @description status OVERDUE also for DUE rows already past their date (before the nightly job runs); daysOverdue > 0 then */
+        PayoutResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            investmentId?: string;
+            refNo?: string;
+            investor?: components["schemas"]["InvestorSummary"];
+            /** Format: int32 */
+            seqNo?: number;
+            /** Format: date */
+            dueDate?: string;
+            /** Format: int64 */
+            amount?: number;
+            /** @enum {string} */
+            kind?: "RETURN" | "MATURITY";
+            /** @enum {string} */
+            status?: "DUE" | "PAID" | "OVERDUE" | "SKIPPED";
+            /** Format: int64 */
+            daysOverdue?: number;
+            /** Format: date */
+            paidOn?: string;
+            /** @enum {string} */
+            paidMode?: "CASH" | "CHEQUE" | "UPI" | "NEFT" | "PHONEPE";
+            paidRef?: string;
+            remark?: string;
+        };
         /** @description Investor fields. On update, aadhaar / pan / bankAccount: omit (null) to keep the stored value, empty string to clear it. */
         InvestorRequest: {
             nameEn: string;
@@ -948,9 +1024,9 @@ export interface components {
             investorId: string;
             terms: components["schemas"]["TermsRequest"];
             /** @enum {string} */
-            mode: "CASH" | "CHEQUE" | "UPI" | "NEFT";
+            mode: "CASH" | "CHEQUE" | "UPI" | "NEFT" | "PHONEPE";
             /** @enum {string} */
-            payoutMode?: "CASH" | "CHEQUE" | "UPI" | "NEFT";
+            payoutMode?: "CASH" | "CHEQUE" | "UPI" | "NEFT" | "PHONEPE";
             remarks?: string;
             /** Format: uuid */
             securityChequeId?: string;
@@ -1000,7 +1076,7 @@ export interface components {
             /** Format: int64 */
             amount?: number;
             /** @enum {string} */
-            mode?: "CASH" | "CHEQUE" | "UPI" | "NEFT";
+            mode?: "CASH" | "CHEQUE" | "UPI" | "NEFT" | "PHONEPE";
             /** Format: int32 */
             rateBp?: number;
             /** @enum {string} */
@@ -1016,7 +1092,7 @@ export interface components {
             /** Format: date */
             firstPayoutDate?: string;
             /** @enum {string} */
-            payoutMode?: "CASH" | "CHEQUE" | "UPI" | "NEFT";
+            payoutMode?: "CASH" | "CHEQUE" | "UPI" | "NEFT" | "PHONEPE";
             /** Format: int64 */
             payoutAmount?: number;
             /** Format: int64 */
@@ -1050,13 +1126,6 @@ export interface components {
             createdAt?: string;
             calculation?: components["schemas"]["PreviewResponse"];
             securityCheque?: components["schemas"]["SecurityCheque"];
-        };
-        InvestorSummary: {
-            /** Format: uuid */
-            id?: string;
-            customerNo?: string;
-            nameEn?: string;
-            nameMr?: string;
         };
         /** @description Calculation result (INVT-02). payoutPerPeriod is null for a fixed-term investment. */
         PreviewResponse: {
@@ -1317,9 +1386,9 @@ export interface components {
         UpdateInvestmentRequest: {
             terms: components["schemas"]["TermsRequest"];
             /** @enum {string} */
-            mode: "CASH" | "CHEQUE" | "UPI" | "NEFT";
+            mode: "CASH" | "CHEQUE" | "UPI" | "NEFT" | "PHONEPE";
             /** @enum {string} */
-            payoutMode?: "CASH" | "CHEQUE" | "UPI" | "NEFT";
+            payoutMode?: "CASH" | "CHEQUE" | "UPI" | "NEFT" | "PHONEPE";
             remarks?: string;
             /** Format: uuid */
             securityChequeId?: string;
@@ -1347,6 +1416,17 @@ export interface components {
             branch?: string;
             ifsc: string;
             active?: boolean;
+        };
+        PageResponsePayoutResponse: {
+            content?: components["schemas"]["PayoutResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
         };
         Pageable: {
             /** Format: int32 */
@@ -1674,6 +1754,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["BulkResult"];
+                };
+            };
+        };
+    };
+    paid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaidRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PayoutResponse"];
                 };
             };
         };
@@ -2627,6 +2733,36 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["GridRow"][];
+                };
+            };
+        };
+    };
+    list_4: {
+        parameters: {
+            query?: {
+                due?: "TODAY" | "WEEK" | "MONTH" | "OVERDUE" | "ALL";
+                investorId?: string;
+                investmentId?: string;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponsePayoutResponse"];
                 };
             };
         };
