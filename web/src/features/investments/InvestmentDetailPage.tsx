@@ -32,7 +32,7 @@ import { errorMessage } from '../../lib/errors';
 import { formatDate, formatDateTime } from '../../lib/format';
 import { formatRupees, paiseToInput, rupeesToPaise } from '../../lib/money';
 import { useInvestment, useInvestmentAction, type Investment } from './api';
-import { BASIS, MODE, STATUS, TYPE, frequencyText } from './labels';
+import { BASIS, MODE, STATUS, TYPE, frequencyText, tenureSentence } from './labels';
 import { PayoutTable } from '../payouts/PayoutTable';
 import { PreviewCard } from './PreviewCard';
 
@@ -56,6 +56,16 @@ function InvestmentDetail({ i }: { i: Investment }) {
   const canActivate = can('INVESTMENT:ACTIVATE');
   const canEdit = can('INVESTMENT:EDIT') || (can('INVESTMENT:CREATE') && i.createdBy === me?.id);
   const fixed = i.type === 'FIXED';
+  const tenureLine = tenureSentence({
+    type: i.type,
+    tenureType: i.tenureType,
+    noticeDays: i.noticeDays,
+    tenureMonths: i.tenureMonths,
+    frequency: frequencyText(i.frequency, i.customEvery, i.customUnit),
+    principal: formatRupees(i.amount),
+    maturityAmount: formatRupees(i.maturityAmount),
+    maturityDate: i.maturityDate ? formatDate(i.maturityDate) : undefined,
+  });
 
   const run = async (a: Parameters<typeof act.mutateAsync>[0], message: string) => {
     try {
@@ -138,18 +148,18 @@ function InvestmentDetail({ i }: { i: Investment }) {
                 ['Marathi name', i.investor?.nameMr],
                 ['Type', TYPE[i.type ?? '']],
                 ['Amount', formatRupees(i.amount)],
-                ['Received by', MODE[i.mode ?? '']],
+                ['Money received by', MODE[i.mode ?? '']],
                 ['Investment date', formatDate(i.investDate)],
-                ['Rate', i.rateBp ? `${i.rateBp / 100} % ${BASIS[i.rateBasis ?? '']}` : undefined],
+                ['Return rate', i.rateBp ? `${i.rateBp / 100} % ${BASIS[i.rateBasis ?? '']}` : undefined],
                 ...(!fixed
                   ? ([
                       ['Return', `${formatRupees(i.payoutAmount)} ${frequencyText(i.frequency, i.customEvery, i.customUnit)}`],
                       ['Payout day', i.payoutDay ? `Day ${i.payoutDay} of the month` : undefined],
                       ['First payout', formatDate(i.firstPayoutDate)],
                       ['Pay returns by', MODE[i.payoutMode ?? '']],
-                      ['Tenure', i.tenureType === 'OPEN' ? `Open, ${i.noticeDays ?? 0} days notice` : `${i.tenureMonths} months`],
+                      ['How long', tenureLine],
                     ] as [string, React.ReactNode][])
-                  : ([['Tenure', `${i.tenureMonths} months`]] as [string, React.ReactNode][])),
+                  : ([['How long', tenureLine]] as [string, React.ReactNode][])),
                 ['Maturity', i.maturityDate ? `${formatRupees(i.maturityAmount)} on ${formatDate(i.maturityDate)}` : undefined],
                 ['Changed amount', i.overrideReason ? `Reason: ${i.overrideReason}` : undefined],
                 ['Security cheque', i.securityCheque ? `Cheque ${i.securityCheque.chequeNo} · ${i.securityCheque.bankLabel} · ${i.securityCheque.status === 'ISSUED' ? 'issued and locked' : 'locked when activated'}` : 'None chosen'],
@@ -167,7 +177,7 @@ function InvestmentDetail({ i }: { i: Investment }) {
           )}
         </Grid>
         <Grid size={{ xs: 12, md: 5 }}>
-          <PreviewCard preview={i.calculation} periodText={frequencyText(i.frequency, i.customEvery, i.customUnit)} title="Returns and schedule" />
+          <PreviewCard preview={i.calculation} periodText={frequencyText(i.frequency, i.customEvery, i.customUnit)} title="Returns and schedule" tenureText={tenureLine} />
         </Grid>
       </Grid>
 

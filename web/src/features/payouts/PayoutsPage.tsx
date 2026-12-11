@@ -9,7 +9,7 @@ import { useNotify } from '../../components/Notifier';
 import { PageHeader } from '../../components/PageHeader';
 import { formatDate } from '../../lib/format';
 import { formatRupees } from '../../lib/money';
-import { PAID_MODE, usePayouts, type Payout, type View } from './api';
+import { PAID_MODE, usePayouts, type PaidMode, type Payout, type View } from './api';
 import { MarkPaidDialog } from './MarkPaidDialog';
 
 const TABS: { key: View; label: string }[] = [
@@ -50,6 +50,7 @@ export function PayoutsPage() {
     { field: 'refNo', headerName: 'Ref. No.', width: 135 },
     { field: 'kind', headerName: 'For', width: 110, valueGetter: (_v, r) => (r.kind === 'MATURITY' ? 'Maturity' : `Return ${r.seqNo}`) },
     { field: 'amount', headerName: 'Amount', width: 130, align: 'right', headerAlign: 'right', valueFormatter: (v: number) => formatRupees(v) },
+    { field: 'payMode', headerName: 'Pay by', width: 110, valueGetter: (_v, r) => (r.payMode ? (PAID_MODE[r.payMode as PaidMode] ?? r.payMode) : '') },
     { field: 'status', headerName: 'Status', width: 160, renderCell: ({ row }) => payoutStatus(row) },
     { field: 'paidMode', headerName: 'Paid by', width: 150, valueGetter: (_v, r) => (r.paidMode ? `${PAID_MODE[r.paidMode]}${r.paidRef ? ` · ${r.paidRef}` : ''}` : '') },
     {

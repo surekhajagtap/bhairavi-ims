@@ -99,13 +99,20 @@ describe('investment screens (INVT-01..04, approval)', () => {
     const date = screen.getByLabelText(/Investment date/);
     await user.clear(date);
     await user.type(date, '2025-08-27');
-    await user.type(screen.getByLabelText(/^Rate \*/), '2');
+    await user.type(screen.getByLabelText(/^Return rate \*/), '2');
     await user.type(screen.getByLabelText(/Payout day of month/), '6');
 
     const card = screen.getByLabelText('Calculation');
     expect((await within(card).findAllByText(/₹20,000.00/)).length).toBeGreaterThan(0);
     expect(within(card).getByText('दहा लाख रुपये मात्र')).toBeInTheDocument();
     expect(screen.getByLabelText('First payout date')).toHaveValue('2025-09-06');
+
+    // One plain question for the tenure, with the default one-month notice and a sentence that explains it.
+    expect(screen.getAllByText(/until the investor asks for the money back, with 30 days \(1 month\) notice/).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('radio', { name: /Fixed period/ }));
+    await user.type(screen.getByLabelText(/Number of months/), '36');
+    expect(screen.getAllByText(/Returns every month for 36 months; ₹10,00,000.00 principal returned/).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('radio', { name: /No fixed end/ }));
 
     // The security cheque is compulsory before approval (owner, 8 Dec 2026).
     await user.click(screen.getByRole('button', { name: 'Save and send for approval' }));

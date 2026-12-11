@@ -29,3 +29,33 @@ export function frequencyText(frequency?: string, every?: number, unit?: string)
   if (frequency === 'CUSTOM') return `every ${every} ${unit === 'DAYS' ? 'days' : 'months'}`;
   return (FREQUENCY[frequency ?? ''] ?? '').toLowerCase();
 }
+
+/** "30 days (1 month)" style notice text. */
+export function noticeText(days?: number | null): string {
+  if (!days) return 'no notice period set';
+  const months = days % 30 === 0 ? days / 30 : null;
+  return `${days} days${months ? ` (${months} month${months === 1 ? '' : 's'})` : ''}`;
+}
+
+/**
+ * How long the money stays, in one plain sentence (shown under the choice, in the preview and on the investment page).
+ * Dates and amounts are already formatted by the caller.
+ */
+export function tenureSentence(o: {
+  type?: string;
+  tenureType?: string;
+  noticeDays?: number | null;
+  tenureMonths?: number | null;
+  frequency: string;
+  principal: string;
+  maturityAmount?: string;
+  maturityDate?: string;
+}): string {
+  if (o.type === 'FIXED') {
+    return `One payment${o.maturityAmount ? ` of ${o.maturityAmount}` : ''}${o.maturityDate ? ` on ${o.maturityDate}` : ''}${o.tenureMonths ? `, after ${o.tenureMonths} months` : ''}. No returns in between.`;
+  }
+  if (o.tenureType === 'FIXED_MONTHS') {
+    return `Returns ${o.frequency}${o.tenureMonths ? ` for ${o.tenureMonths} months` : ''}; ${o.principal} principal returned${o.maturityDate ? ` on ${o.maturityDate}` : ' at the end'}.`;
+  }
+  return `Returns ${o.frequency} until the investor asks for the money back, with ${noticeText(o.noticeDays)} notice.`;
+}

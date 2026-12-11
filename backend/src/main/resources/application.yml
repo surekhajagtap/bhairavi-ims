@@ -31,6 +31,8 @@ spring:
         jdbc:
           time_zone: UTC
   modulith:
+    moments:
+      enabled: false # not used; it would switch on @Scheduled jobs even in tests (jobs are enabled by JobsConfig)
     events:
       jdbc:
         schema-initialization:
@@ -104,6 +106,15 @@ bhairavi:
     s3-region: ${AWS_REGION:ap-south-1}
   pii:
     encryption-key: ${PII_ENCRYPTION_KEY:}   # required in prod; ADR-003
+  notifications:
+    mail-from: ${MAIL_FROM:no-reply@localhost}
+    web-base-url: ${WEB_BASE_URL:http://localhost:5173}   # links in alert emails
+    web-push:          # desktop pop-ups; off until VAPID keys are set (generate once, keep secret)
+      public-key: ${VAPID_PUBLIC_KEY:}
+      private-key: ${VAPID_PRIVATE_KEY:}
+      subject: ${VAPID_SUBJECT:}
+    fcm:
+      enabled: ${FCM_ENABLED:false}   # Android push; needs the Firebase project and the Android dev build
   numbering:
     # Start of a series when its year is first used (INVT-04), e.g. MOIN-2026: 28 after paper note MOIN027/2026.
     start: {}

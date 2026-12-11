@@ -30,6 +30,7 @@ const EmployeeDetailPage = lazy(() =>
   import('../features/employees/EmployeeDetailPage').then((m) => ({ default: m.EmployeeDetailPage })),
 );
 const PayoutsPage = lazy(() => import('../features/payouts/PayoutsPage').then((m) => ({ default: m.PayoutsPage })));
+const AlertsPage = lazy(() => import('../features/alerts/AlertsPage').then((m) => ({ default: m.AlertsPage })));
 const AuditLogPage = lazy(() => import('../features/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage })));
 
 const guarded = (menuKey: string, element: ReactNode) => <RequireMenu menuKey={menuKey}>{element}</RequireMenu>;
@@ -62,6 +63,7 @@ export const routes: RouteObject[] = [
       { path: 'investments/:id', element: guarded('investments', <InvestmentDetailPage />) },
       { path: 'investments/:id/edit', element: guarded('investments', <InvestmentFormPage />) },
       { path: 'payouts', element: guarded('payouts', <PayoutsPage />) },
+      { path: 'alerts', element: <AlertsPage /> },
       { path: 'cheques', element: guarded('cheques', <ChequesPage />) },
       soon('tasks', 'To-dos', 'week 3'),
       soon('attendance', 'Attendance', 'week 4'),

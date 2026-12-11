@@ -55,6 +55,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notification-settings/email-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Super Admin: which alerts also go by email (NTF-03) */
+        get: operations["emailEvents"];
+        put: operations["setEmailEvents"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notification-prefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My alert channels per event; important alerts are always on (NTF-03) */
+        get: operations["prefs"];
+        put: operations["setPrefs"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web-push/subscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save this browser's push subscription (desktop pop-ups) */
+        post: operations["subscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -116,6 +167,23 @@ export interface paths {
         put?: never;
         /** Mark paid: full amount, date, mode and UTR / cheque no. (PAY-02) */
         post: operations["paid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark some (ids) or all (no ids) of my alerts read */
+        post: operations["read"];
         delete?: never;
         options?: never;
         head?: never;
@@ -307,6 +375,23 @@ export interface paths {
         put?: never;
         /** Upload a document (AADHAAR, PAN, PHOTO, OTHER); a PHOTO becomes the profile photo */
         post: operations["upload_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register this phone for Android push (FCM token) */
+        post: operations["device"];
         delete?: never;
         options?: never;
         head?: never;
@@ -569,6 +654,23 @@ export interface paths {
         patch: operations["updateAccount"];
         trace?: never;
     };
+    "/api/v1/web-push/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public VAPID key for desktop pop-ups; 404 WEB_PUSH_DISABLED until configured */
+        get: operations["webPushKey"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/permissions/catalog": {
         parameters: {
             query?: never;
@@ -595,6 +697,40 @@ export interface paths {
         };
         /** Payouts in my scope by due date: today, this week, this month, overdue or all (PAY-03) */
         get: operations["list_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My alerts, newest first, with the unread count (NTF-01 bell) */
+        get: operations["list_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unread count only (polled by the bell) */
+        get: operations["unread"];
         put?: never;
         post?: never;
         delete?: never;
@@ -874,6 +1010,44 @@ export interface components {
             /** Format: uuid */
             signatureFileId?: string;
         };
+        EmailEventsRequest: {
+            events: {
+                [key: string]: boolean;
+            };
+        };
+        EmailEventDto: {
+            /** @enum {string} */
+            event?: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW";
+            label?: string;
+            enabled?: boolean;
+        };
+        PrefChange: {
+            /** @enum {string} */
+            event: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW";
+            channels: {
+                [key: string]: boolean;
+            };
+        };
+        PrefsRequest: {
+            prefs: components["schemas"]["PrefChange"][];
+        };
+        PrefDto: {
+            /** @enum {string} */
+            event: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW";
+            label?: string;
+            critical?: boolean;
+            channels: {
+                [key: string]: boolean;
+            };
+        };
+        WebPushKeys: {
+            p256dh: string;
+            auth: string;
+        };
+        WebPushSubscribeRequest: {
+            endpoint: string;
+            keys: components["schemas"]["WebPushKeys"];
+        };
         CreateUserRequest: {
             name: string;
             mobile: string;
@@ -934,6 +1108,14 @@ export interface components {
             paidMode?: "CASH" | "CHEQUE" | "UPI" | "NEFT" | "PHONEPE";
             paidRef?: string;
             remark?: string;
+            payMode?: string;
+        };
+        ReadRequest: {
+            ids?: string[];
+        };
+        ReadResult: {
+            /** Format: int32 */
+            marked?: number;
         };
         /** @description Investor fields. On update, aadhaar / pan / bankAccount: omit (null) to keep the stored value, empty string to clear it. */
         InvestorRequest: {
@@ -1220,6 +1402,10 @@ export interface components {
             /** Format: uuid */
             photoFileId?: string;
         };
+        DeviceRequest: {
+            token: string;
+            platform?: string;
+        };
         StatusRequest: {
             /** @enum {string} */
             status: "AVAILABLE" | "ISSUED" | "STOP_REQUIRED" | "STOPPED" | "NOT_PRESENT" | "RETURNED" | "CANCELLED";
@@ -1417,6 +1603,9 @@ export interface components {
             ifsc: string;
             active?: boolean;
         };
+        WebPushKey: {
+            publicKey?: string;
+        };
         PageResponsePayoutResponse: {
             content?: components["schemas"]["PayoutResponse"][];
             /** Format: int32 */
@@ -1427,6 +1616,41 @@ export interface components {
             totalElements?: number;
             /** Format: int32 */
             totalPages?: number;
+        };
+        AlertItem: {
+            /** Format: uuid */
+            id?: string;
+            event?: string;
+            title?: string;
+            body?: string;
+            message?: string;
+            lines?: components["schemas"]["AlertLine"][];
+            /** Format: int64 */
+            totalPaise?: number;
+            deepLink?: string;
+            critical?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            readAt?: string;
+        };
+        AlertLine: {
+            who?: string;
+            detail?: string;
+            /** Format: int64 */
+            amountPaise?: number;
+            link?: string;
+        };
+        NotificationList: {
+            /** Format: int64 */
+            unread?: number;
+            items?: components["schemas"]["AlertItem"][];
+        };
+        Unread: {
+            /** Format: int64 */
+            unread?: number;
+            /** Format: date-time */
+            at?: string;
         };
         Pageable: {
             /** Format: int32 */
@@ -1668,6 +1892,116 @@ export interface operations {
             };
         };
     };
+    emailEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EmailEventDto"][];
+                };
+            };
+        };
+    };
+    setEmailEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailEventsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EmailEventDto"][];
+                };
+            };
+        };
+    };
+    prefs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PrefDto"][];
+                };
+            };
+        };
+    };
+    setPrefs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrefsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PrefDto"][];
+                };
+            };
+        };
+    };
+    subscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebPushSubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list: {
         parameters: {
             query?: never;
@@ -1780,6 +2114,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PayoutResponse"];
+                };
+            };
+        };
+    };
+    read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReadResult"];
                 };
             };
         };
@@ -2202,6 +2560,28 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["FileInfo"];
                 };
+            };
+        };
+    };
+    device: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2715,6 +3095,26 @@ export interface operations {
             };
         };
     };
+    webPushKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebPushKey"];
+                };
+            };
+        };
+    };
     catalog: {
         parameters: {
             query: {
@@ -2763,6 +3163,49 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PageResponsePayoutResponse"];
+                };
+            };
+        };
+    };
+    list_5: {
+        parameters: {
+            query?: {
+                unreadOnly?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NotificationList"];
+                };
+            };
+        };
+    };
+    unread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Unread"];
                 };
             };
         };

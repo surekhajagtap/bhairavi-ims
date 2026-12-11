@@ -46,7 +46,7 @@ export function emptyForm(investorId = ''): InvestmentForm {
     payoutDay: '',
     firstPayoutDate: '',
     tenureType: 'OPEN',
-    noticeDays: '',
+    noticeDays: '30', // pre-filled like the client's notes ("one month's notice"); can be changed
     tenureMonths: '',
     maturityAmount: '',
     payoutMode: 'PHONEPE',

@@ -157,6 +157,140 @@
         }
       }
     },
+    "/api/v1/notification-settings/email-events": {
+      "get": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Super Admin: which alerts also go by email (NTF-03)",
+        "operationId": "emailEvents",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmailEventDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Alerts"
+        ],
+        "operationId": "setEmailEvents",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailEventsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmailEventDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notification-prefs": {
+      "get": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "My alert channels per event; important alerts are always on (NTF-03)",
+        "operationId": "prefs",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrefDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Alerts"
+        ],
+        "operationId": "setPrefs",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrefsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrefDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/web-push/subscribe": {
+      "post": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Save this browser's push subscription (desktop pop-ups)",
+        "operationId": "subscribe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebPushSubscribeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/users": {
       "get": {
         "tags": [
@@ -306,6 +440,36 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/PayoutResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/read": {
+      "post": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Mark some (ids) or all (no ids) of my alerts read",
+        "operationId": "read",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadResult"
                 }
               }
             }
@@ -991,6 +1155,30 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/devices": {
+      "post": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Register this phone for Android push (FCM token)",
+        "operationId": "device",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         }
       }
@@ -1740,6 +1928,27 @@
         }
       }
     },
+    "/api/v1/web-push/key": {
+      "get": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Public VAPID key for desktop pop-ups; 404 WEB_PUSH_DISABLED until configured",
+        "operationId": "webPushKey",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebPushKey"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/permissions/catalog": {
       "get": {
         "tags": [
@@ -1868,6 +2077,69 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponsePayoutResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "My alerts, newest first, with the unread count (NTF-01 bell)",
+        "operationId": "list_5",
+        "parameters": [
+          {
+            "name": "unreadOnly",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/unread-count": {
+      "get": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Unread count only (polled by the bell)",
+        "operationId": "unread",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unread"
                 }
               }
             }
@@ -2634,6 +2906,165 @@
           }
         }
       },
+      "EmailEventsRequest": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
+      "EmailEventDto": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "INVESTMENT_APPROVAL_WAITING",
+              "INVESTMENT_APPROVED",
+              "INVESTMENT_SENT_BACK",
+              "PAYOUT_DUE",
+              "PAYOUT_OVERDUE",
+              "MATURITY_DUE",
+              "BIRTHDAY",
+              "ANNIVERSARY",
+              "TASK_AMBER",
+              "TASK_BREACHED",
+              "CHEQUE_BOOK_LOW"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PrefChange": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "INVESTMENT_APPROVAL_WAITING",
+              "INVESTMENT_APPROVED",
+              "INVESTMENT_SENT_BACK",
+              "PAYOUT_DUE",
+              "PAYOUT_OVERDUE",
+              "MATURITY_DUE",
+              "BIRTHDAY",
+              "ANNIVERSARY",
+              "TASK_AMBER",
+              "TASK_BREACHED",
+              "CHEQUE_BOOK_LOW"
+            ]
+          },
+          "channels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          }
+        },
+        "required": [
+          "channels",
+          "event"
+        ]
+      },
+      "PrefsRequest": {
+        "type": "object",
+        "properties": {
+          "prefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrefChange"
+            }
+          }
+        },
+        "required": [
+          "prefs"
+        ]
+      },
+      "PrefDto": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "INVESTMENT_APPROVAL_WAITING",
+              "INVESTMENT_APPROVED",
+              "INVESTMENT_SENT_BACK",
+              "PAYOUT_DUE",
+              "PAYOUT_OVERDUE",
+              "MATURITY_DUE",
+              "BIRTHDAY",
+              "ANNIVERSARY",
+              "TASK_AMBER",
+              "TASK_BREACHED",
+              "CHEQUE_BOOK_LOW"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "critical": {
+            "type": "boolean"
+          },
+          "channels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          }
+        },
+        "required": [
+          "channels",
+          "event"
+        ]
+      },
+      "WebPushKeys": {
+        "type": "object",
+        "properties": {
+          "p256dh": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "auth": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "auth",
+          "p256dh"
+        ]
+      },
+      "WebPushSubscribeRequest": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          },
+          "keys": {
+            "$ref": "#/components/schemas/WebPushKeys"
+          }
+        },
+        "required": [
+          "endpoint",
+          "keys"
+        ]
+      },
       "CreateUserRequest": {
         "type": "object",
         "properties": {
@@ -2831,6 +3262,30 @@
           },
           "remark": {
             "type": "string"
+          },
+          "payMode": {
+            "type": "string"
+          }
+        }
+      },
+      "ReadRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "ReadResult": {
+        "type": "object",
+        "properties": {
+          "marked": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -3631,6 +4086,24 @@
           }
         }
       },
+      "DeviceRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 400,
+            "minLength": 0
+          },
+          "platform": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
       "StatusRequest": {
         "type": "object",
         "properties": {
@@ -4263,6 +4736,14 @@
           "ifsc"
         ]
       },
+      "WebPushKey": {
+        "type": "object",
+        "properties": {
+          "publicKey": {
+            "type": "string"
+          }
+        }
+      },
       "PageResponsePayoutResponse": {
         "type": "object",
         "properties": {
@@ -4287,6 +4768,97 @@
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "AlertItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "event": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertLine"
+            }
+          },
+          "totalPaise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "deepLink": {
+            "type": "string"
+          },
+          "critical": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AlertLine": {
+        "type": "object",
+        "properties": {
+          "who": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "amountPaise": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "link": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationList": {
+        "type": "object",
+        "properties": {
+          "unread": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertItem"
+            }
+          }
+        }
+      },
+      "Unread": {
+        "type": "object",
+        "properties": {
+          "unread": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

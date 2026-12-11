@@ -20,6 +20,7 @@ import { useTheme } from '@mui/material/styles';
 import { Suspense, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 
+import { AlertBell } from '../features/alerts/AlertBell';
 import { ROLE_LABELS } from '../lib/format';
 import { useAuth } from './auth';
 import { MENU_ROUTES } from './menu';
@@ -79,7 +80,8 @@ export function AppLayout() {
             </IconButton>
           )}
           <Box sx={{ flex: 1 }} />
-          <Box sx={{ textAlign: 'right', mr: 1 }}>
+          <AlertBell />
+          <Box sx={{ textAlign: 'right', mx: 1 }}>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {me?.name}
             </Typography>

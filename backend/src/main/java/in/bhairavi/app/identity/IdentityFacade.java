@@ -12,6 +12,12 @@ public interface IdentityFacade {
     /** Ids of users whose reportsTo is this manager (PRD section 2: Manager's team). */
     List<UUID> teamMemberIds(UUID managerId);
 
+    /** Active users who hold this permission now (Super Admin always). Used to address alerts, e.g. approvers. */
+    List<UserSummary> usersWithPermission(String permissionCode);
+
+    /** Active users with one of these roles (e.g. ADMIN, SUPER_ADMIN), used to address reminders. */
+    List<UserSummary> usersWithRoles(java.util.Set<String> roles);
+
     /** All users that are not deleted (active and inactive), by name. */
     List<UserSummary> listUsers();
 

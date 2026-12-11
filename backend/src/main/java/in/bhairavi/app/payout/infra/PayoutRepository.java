@@ -20,6 +20,14 @@ public interface PayoutRepository extends JpaRepository<Payout, UUID>, JpaSpecif
             """)
     List<Payout> findUnpaidFrom(UUID investmentId, PayoutKind kind, LocalDate from);
 
+    /** Unpaid rows due between the two dates (both inclusive), by due date. */
+    @Query("""
+            select p from Payout p where p.dueDate between :from and :to
+              and p.status in (in.bhairavi.app.payout.domain.PayoutStatus.DUE, in.bhairavi.app.payout.domain.PayoutStatus.OVERDUE)
+            order by p.dueDate, p.refNo
+            """)
+    List<Payout> findUnpaidDueBetween(LocalDate from, LocalDate to);
+
     @Query("select p from Payout p where p.status = in.bhairavi.app.payout.domain.PayoutStatus.DUE and p.dueDate < :today")
     List<Payout> findDueBefore(LocalDate today);
 }

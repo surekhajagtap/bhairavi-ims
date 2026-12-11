@@ -6,7 +6,7 @@ import { ErrorAlert } from '../../components/ErrorAlert';
 import { useNotify } from '../../components/Notifier';
 import { formatDate } from '../../lib/format';
 import { formatRupees } from '../../lib/money';
-import { PAID_MODE, usePayouts, type Payout } from './api';
+import { PAID_MODE, usePayouts, type PaidMode, type Payout } from './api';
 import { MarkPaidDialog } from './MarkPaidDialog';
 import { payoutStatus } from './PayoutsPage';
 
@@ -44,6 +44,7 @@ export function PayoutTable(props: { investmentId?: string; investorId?: string;
                 {props.showInvestment && <TableCell>Ref. No.</TableCell>}
                 <TableCell>For</TableCell>
                 <TableCell align="right">Amount</TableCell>
+                <TableCell>Pay by</TableCell>
                 <TableCell>Status</TableCell>
                 <TableCell>Paid by</TableCell>
                 <TableCell />
@@ -56,6 +57,7 @@ export function PayoutTable(props: { investmentId?: string; investorId?: string;
                   {props.showInvestment && <TableCell>{r.refNo}</TableCell>}
                   <TableCell>{r.kind === 'MATURITY' ? 'Maturity' : `Return ${r.seqNo}`}</TableCell>
                   <TableCell align="right">{formatRupees(r.amount)}</TableCell>
+                  <TableCell>{r.payMode ? (PAID_MODE[r.payMode as PaidMode] ?? r.payMode) : ''}</TableCell>
                   <TableCell>{payoutStatus(r)}</TableCell>
                   <TableCell>{r.paidMode ? `${PAID_MODE[r.paidMode]}${r.paidRef ? ` · ${r.paidRef}` : ''}` : ''}</TableCell>
                   <TableCell padding="checkbox">

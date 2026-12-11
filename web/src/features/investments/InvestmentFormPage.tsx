@@ -35,7 +35,9 @@ import {
   type Investment,
 } from './api';
 import { emptyForm, formFromInvestment, investmentSchema, toRequest, toTerms, type InvestmentForm } from './form';
-import { FREQUENCY, MODE, frequencyText } from './labels';
+import { formatDate } from '../../lib/format';
+import { formatRupees, rupeesToPaise } from '../../lib/money';
+import { FREQUENCY, MODE, frequencyText, tenureSentence } from './labels';
 import { PreviewCard } from './PreviewCard';
 
 /** New investment (route /investments/new?investorId=…) or edit of a draft (/investments/:id/edit). */
@@ -204,16 +206,16 @@ function InvestmentFormView({ investment }: { investment?: Investment }) {
             <Grid size={{ xs: 12, sm: 6 }}>
               {text('investDate', 'Investment date *', 'The day the money was received', { type: 'date', slotProps: { inputLabel: { shrink: true } } })}
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>{select('mode', 'Received by *', MODE)}</Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>{select('mode', 'Money received by *', MODE)}</Grid>
           </Section>
 
           {monthly ? (
-            <Section title="Return">
+            <Section title="Return to the investor">
               <Grid size={{ xs: 6, sm: 4 }}>
-                {text('rate', 'Rate *', 'e.g. 2', { slotProps: { input: { endAdornment: <InputAdornment position="end">%</InputAdornment> }, htmlInput: { inputMode: 'decimal' } } })}
+                {text('rate', 'Return rate *', 'e.g. 2', { slotProps: { input: { endAdornment: <InputAdornment position="end">%</InputAdornment> }, htmlInput: { inputMode: 'decimal' } } })}
               </Grid>
               <Grid size={{ xs: 6, sm: 4 }}>{select('rateBasis', 'Rate is', { PER_MONTH: 'per month', PER_YEAR: 'per year' })}</Grid>
-              <Grid size={{ xs: 12, sm: 4 }}>{select('frequency', 'Pay return', FREQUENCY)}</Grid>
+              <Grid size={{ xs: 12, sm: 4 }}>{select('frequency', 'How often is the return paid?', FREQUENCY)}</Grid>
               {v.frequency === 'CUSTOM' && (
                 <>
                   <Grid size={{ xs: 6, sm: 4 }}>{text('customEvery', 'Every *', 'Number', numeric)}</Grid>
@@ -253,40 +255,77 @@ function InvestmentFormView({ investment }: { investment?: Investment }) {
               <Grid size={{ xs: 12, sm: 6 }}>{select('payoutMode', 'Pay returns by', { ...MODE })}</Grid>
             </Section>
           ) : (
-            <Section title="Maturity">
-              <Grid size={{ xs: 12, sm: 4 }}>{text('tenureMonths', 'Tenure *', 'In months, e.g. 42', { ...numeric, slotProps: { input: { endAdornment: <InputAdornment position="end">months</InputAdornment> }, htmlInput: { inputMode: 'numeric' } } })}</Grid>
+            <Section title="How long will the money stay?">
+              <Grid size={{ xs: 12, sm: 4 }}>{text('tenureMonths', 'Number of months *', 'e.g. 42 for three and a half years', { ...numeric, slotProps: { input: { endAdornment: <InputAdornment position="end">months</InputAdornment> }, htmlInput: { inputMode: 'numeric' } } })}</Grid>
               <Grid size={{ xs: 12, sm: 8 }}>
-                {text('maturityAmount', 'Maturity amount', 'What the investor gets at the end. Leave blank to calculate from a rate.', rupees)}
+                {text('maturityAmount', 'Amount paid back at the end', 'Principal + profit, e.g. 1000000. Leave blank to work it out from a rate.', rupees)}
               </Grid>
               {v.maturityAmount.trim() === '' && (
                 <>
                   <Grid size={{ xs: 6, sm: 4 }}>
-                    {text('rate', 'Rate', 'Simple interest', { slotProps: { input: { endAdornment: <InputAdornment position="end">%</InputAdornment> }, htmlInput: { inputMode: 'decimal' } } })}
+                    {text('rate', 'Return rate', 'Simple interest', { slotProps: { input: { endAdornment: <InputAdornment position="end">%</InputAdornment> }, htmlInput: { inputMode: 'decimal' } } })}
                   </Grid>
                   <Grid size={{ xs: 6, sm: 4 }}>{select('rateBasis', 'Rate is', { PER_MONTH: 'per month', PER_YEAR: 'per year' })}</Grid>
                 </>
               )}
+              <Grid size={12}>
+                <Typography variant="body2" sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1 }}>
+                  {tenureSentence({
+                    type: 'FIXED',
+                    tenureMonths: v.tenureMonths ? Number(v.tenureMonths) : null,
+                    frequency: '',
+                    principal: '',
+                    maturityAmount: preview.data?.maturityAmount ? formatRupees(preview.data.maturityAmount) : undefined,
+                    maturityDate: preview.data?.maturityDate ? formatDate(preview.data.maturityDate) : undefined,
+                  })}
+                </Typography>
+              </Grid>
             </Section>
           )}
 
           {monthly && (
-            <Section title="Tenure">
+            <Section title="How long will the money stay?">
               <Grid size={12}>
                 <Controller
                   control={form.control}
                   name="tenureType"
                   render={({ field }) => (
-                    <ToggleButtonGroup exclusive size="small" color="primary" value={field.value} onChange={(_, t) => t && field.onChange(t)}>
-                      <ToggleButton value="OPEN">Open (until notice)</ToggleButton>
-                      <ToggleButton value="FIXED_MONTHS">Fixed months</ToggleButton>
-                    </ToggleButtonGroup>
+                    <Box role="radiogroup" aria-label="How long will the money stay?" sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+                      <TenureChoice
+                        selected={field.value === 'OPEN'}
+                        onSelect={() => field.onChange('OPEN')}
+                        title="No fixed end"
+                        subtitle="The investor can ask for the money back any time, after giving notice."
+                      >
+                        {text('noticeDays', 'Notice period', '30 days = 1 month', {
+                          size: 'small',
+                          slotProps: { input: { endAdornment: <InputAdornment position="end">days</InputAdornment> }, htmlInput: { inputMode: 'numeric' } },
+                        })}
+                      </TenureChoice>
+                      <TenureChoice
+                        selected={field.value === 'FIXED_MONTHS'}
+                        onSelect={() => field.onChange('FIXED_MONTHS')}
+                        title="Fixed period"
+                        subtitle="Returns for a set number of months, then the principal is paid back."
+                      >
+                        {text('tenureMonths', 'Number of months *', 'e.g. 36 for three years', {
+                          size: 'small',
+                          slotProps: { input: { endAdornment: <InputAdornment position="end">months</InputAdornment> }, htmlInput: { inputMode: 'numeric' } },
+                        })}
+                      </TenureChoice>
+                    </Box>
                   )}
                 />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                {v.tenureType === 'OPEN'
-                  ? text('noticeDays', 'Notice period', 'Days the investor must give before withdrawing', { ...numeric, slotProps: { input: { endAdornment: <InputAdornment position="end">days</InputAdornment> }, htmlInput: { inputMode: 'numeric' } } })
-                  : text('tenureMonths', 'Tenure *', 'Principal is returned at the end', { ...numeric, slotProps: { input: { endAdornment: <InputAdornment position="end">months</InputAdornment> }, htmlInput: { inputMode: 'numeric' } } })}
+                <Typography variant="body2" sx={{ mt: 1.5, p: 1.5, bgcolor: 'action.hover', borderRadius: 1 }}>
+                  {tenureSentence({
+                    tenureType: v.tenureType,
+                    noticeDays: v.noticeDays ? Number(v.noticeDays) : null,
+                    tenureMonths: v.tenureMonths ? Number(v.tenureMonths) : null,
+                    frequency: frequencyText(v.frequency, Number(v.customEvery), v.customUnit) || 'regularly',
+                    principal: v.amount && rupeesToPaise(v.amount) ? formatRupees(rupeesToPaise(v.amount)) : 'the',
+                    maturityDate: preview.data?.maturityDate ? formatDate(preview.data.maturityDate) : undefined,
+                  })}
+                </Typography>
               </Grid>
             </Section>
           )}
@@ -341,10 +380,51 @@ function InvestmentFormView({ investment }: { investment?: Investment }) {
             loading={preview.isFetching}
             error={terms ? preview.error : null}
             periodText={frequencyText(v.frequency, Number(v.customEvery), v.customUnit)}
+            tenureText={
+              preview.data
+                ? tenureSentence({
+                    type: v.type,
+                    tenureType: v.tenureType,
+                    noticeDays: v.noticeDays ? Number(v.noticeDays) : null,
+                    tenureMonths: v.tenureMonths ? Number(v.tenureMonths) : null,
+                    frequency: frequencyText(v.frequency, Number(v.customEvery), v.customUnit),
+                    principal: formatRupees(rupeesToPaise(v.amount) ?? 0),
+                    maturityAmount: formatRupees(preview.data.maturityAmount),
+                    maturityDate: preview.data.maturityDate ? formatDate(preview.data.maturityDate) : undefined,
+                  })
+                : undefined
+            }
           />
         </Grid>
       </Grid>
     </>
+  );
+}
+
+/** One big choice card (radio-like) with its own field shown only while chosen. */
+function TenureChoice(props: { selected: boolean; onSelect(): void; title: string; subtitle: string; children: ReactNode }) {
+  return (
+    <Paper
+      variant="outlined"
+      role="radio"
+      aria-checked={props.selected}
+      tabIndex={0}
+      onClick={props.onSelect}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && props.onSelect()}
+      sx={{
+        p: 1.5,
+        cursor: 'pointer',
+        borderWidth: 2,
+        borderColor: props.selected ? 'primary.main' : 'divider',
+        bgcolor: props.selected ? 'action.selected' : undefined,
+      }}
+    >
+      <Typography sx={{ fontWeight: 600 }}>{props.title}</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: props.selected ? 1.5 : 0 }}>
+        {props.subtitle}
+      </Typography>
+      {props.selected && <Box onClick={(e) => e.stopPropagation()}>{props.children}</Box>}
+    </Paper>
   );
 }
 

@@ -14,6 +14,7 @@ import java.util.UUID;
 import jakarta.persistence.criteria.Predicate;
 
 import in.bhairavi.app.identity.IdentityFacade;
+import in.bhairavi.app.payout.PayoutEvents;
 import in.bhairavi.app.payout.PayoutFacade;
 import in.bhairavi.app.payout.domain.PaidMode;
 import in.bhairavi.app.payout.domain.Payout;
@@ -26,6 +27,7 @@ import in.bhairavi.app.shared.security.DataScope;
 import in.bhairavi.app.shared.time.BusinessTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -51,24 +53,27 @@ public class PayoutService implements PayoutFacade {
     private final PayoutRepository repository;
     private final IdentityFacade identity;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
-    PayoutService(PayoutRepository repository, IdentityFacade identity, Clock clock) {
+    PayoutService(PayoutRepository repository, IdentityFacade identity, Clock clock, ApplicationEventPublisher events) {
         this.repository = repository;
         this.identity = identity;
         this.clock = clock;
+        this.events = events;
     }
 
     // ------------------------------------------------------------------------------------------ PayoutFacade
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
-    public int addSchedule(UUID investmentId, UUID investorId, UUID ownerId, String refNo, List<ScheduleRow> rows) {
+    public int addSchedule(UUID investmentId, UUID investorId, UUID ownerId, String refNo, String payMode,
+            List<ScheduleRow> rows) {
         Set<String> existing = new HashSet<>();
         repository.findByInvestmentId(investmentId).forEach(p -> existing.add(p.getSeqNo() + "/" + p.getKind()));
         List<Payout> added = new ArrayList<>();
         for (ScheduleRow r : rows) {
             if (existing.add(r.seq() + "/" + r.kind())) {
-                added.add(new Payout(investmentId, investorId, ownerId, refNo, r.seq(), r.dueDate(), r.amount(),
+                added.add(new Payout(investmentId, investorId, ownerId, refNo, payMode, r.seq(), r.dueDate(), r.amount(),
                         PayoutKind.valueOf(r.kind())));
             }
         }
@@ -139,6 +144,8 @@ public class PayoutService implements PayoutFacade {
         }
         p.markPaid(paidOn, mode, r, remark == null || remark.isBlank() ? null : remark.strip(), actor.userId());
         repository.flush(); // @Version: a parallel save of the same row fails here
+        events.publishEvent(new PayoutEvents.Paid(p.getId(), p.getInvestmentId(), p.getInvestorId(), p.getOwnerId(),
+                paidOn, actor.userId()));
         return p;
     }
 

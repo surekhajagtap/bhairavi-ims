@@ -34,7 +34,7 @@ final class PayoutDtos {
             + "daysOverdue > 0 then")
     record PayoutResponse(UUID id, UUID investmentId, String refNo, InvestorSummary investor, int seqNo,
             LocalDate dueDate, long amount, PayoutKind kind, PayoutStatus status, long daysOverdue, LocalDate paidOn,
-            PaidMode paidMode, String paidRef, String remark) {
+            PaidMode paidMode, String paidRef, String remark, String payMode) {
 
         static PayoutResponse of(Payout p, InvestorRef investor, LocalDate today) {
             boolean late = p.getStatus().unpaid() && p.getDueDate().isBefore(today);
@@ -42,7 +42,7 @@ final class PayoutDtos {
                     p.getSeqNo(), p.getDueDate(), p.getAmount(), p.getKind(),
                     late ? PayoutStatus.OVERDUE : p.getStatus(),
                     late ? java.time.temporal.ChronoUnit.DAYS.between(p.getDueDate(), today) : 0, p.getPaidOn(),
-                    p.getPaidMode(), p.getPaidRef(), p.getRemark());
+                    p.getPaidMode(), p.getPaidRef(), p.getRemark(), p.getPayMode());
         }
     }
 }

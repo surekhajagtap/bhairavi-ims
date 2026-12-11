@@ -19,4 +19,13 @@ public interface InvestorRepository extends JpaRepository<Investor, UUID>, JpaSp
             order by i.customerNo
             """)
     List<Investor> findDuplicates(String mobileHash, String panHash, UUID exclude);
+
+    /** Investors whose birthday or anniversary falls on this month and one of these days of the month. */
+    @Query("""
+            select i from Investor i where i.deletedAt is null
+              and ((month(i.dob) = :month and day(i.dob) in :days)
+                or (month(i.anniversary) = :month and day(i.anniversary) in :days))
+            order by i.customerNo
+            """)
+    List<Investor> findOccasions(int month, java.util.Collection<Integer> days);
 }

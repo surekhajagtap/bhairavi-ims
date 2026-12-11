@@ -143,6 +143,26 @@ public class UserService implements IdentityFacade {
 
     @Override
     @Transactional(readOnly = true)
+    public List<UserSummary> usersWithPermission(String permissionCode) {
+        return users.findAllActiveRecords().stream()
+                .filter(AppUser::isActive)
+                .filter(u -> permissions.effective(u).stream().anyMatch(g -> g.code().equals(permissionCode)))
+                .map(UserService::summary)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserSummary> usersWithRoles(java.util.Set<String> roles) {
+        return users.findAllActiveRecords().stream()
+                .filter(AppUser::isActive)
+                .map(UserService::summary)
+                .filter(u -> roles.contains(u.role()))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<UserSummary> listUsers() {
         return users.findAllActiveRecords().stream().map(UserService::summary).toList();
     }

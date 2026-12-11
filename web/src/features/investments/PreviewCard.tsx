@@ -28,6 +28,8 @@ export function PreviewCard(props: {
   periodText: string;
   emptyText?: string;
   title?: string;
+  /** "How long the money stays" in one plain sentence. */
+  tenureText?: string;
 }) {
   const p = props.preview;
   const fixed = p && p.payoutPerPeriod == null;
@@ -45,6 +47,11 @@ export function PreviewCard(props: {
         </Typography>
       ) : (
         <>
+          {props.tenureText && (
+            <Typography variant="body2" sx={{ mb: 2, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}>
+              {props.tenureText}
+            </Typography>
+          )}
           {p.amountInWords && (
             <Box sx={{ mb: 2 }}>
               <Typography variant="body2" color="text.secondary">

@@ -26,7 +26,8 @@ export function MarkPaidDialog(props: { payout: Payout; onClose(): void; onDone(
   const mark = useMarkPaid();
   const today = dayjs().format('YYYY-MM-DD');
   const [paidOn, setPaidOn] = useState(today);
-  const [mode, setMode] = useState<PaidMode>('PHONEPE');
+  // Starts with how this investor is paid (the investment's "Pay returns by").
+  const [mode, setMode] = useState<PaidMode>((props.payout.payMode as PaidMode | undefined) ?? 'PHONEPE');
   const [ref, setRef] = useState('');
   const [remark, setRemark] = useState('');
   const [touched, setTouched] = useState(false);

@@ -30,6 +30,10 @@ public class Payout extends AuditedEntity {
     @Column(name = "ref_no", nullable = false, updatable = false)
     private String refNo;
 
+    /** How the investor is paid (PHONEPE, UPI, NEFT, CASH, CHEQUE), from the investment. */
+    @Column(name = "pay_mode")
+    private String payMode;
+
     @Column(name = "seq_no", nullable = false, updatable = false)
     private int seqNo;
 
@@ -65,8 +69,9 @@ public class Payout extends AuditedEntity {
     protected Payout() {
     }
 
-    public Payout(UUID investmentId, UUID investorId, UUID ownerId, String refNo, int seqNo, LocalDate dueDate,
-            long amount, PayoutKind kind) {
+    public Payout(UUID investmentId, UUID investorId, UUID ownerId, String refNo, String payMode, int seqNo,
+            LocalDate dueDate, long amount, PayoutKind kind) {
+        this.payMode = payMode;
         this.investmentId = investmentId;
         this.investorId = investorId;
         this.ownerId = ownerId;
@@ -105,6 +110,7 @@ public class Payout extends AuditedEntity {
         s.put("investmentId", investmentId);
         s.put("refNo", refNo);
         s.put("seqNo", seqNo);
+        s.put("payMode", payMode);
         s.put("kind", kind);
         s.put("dueDate", dueDate);
         s.put("amount", amount);
@@ -130,6 +136,10 @@ public class Payout extends AuditedEntity {
 
     public String getRefNo() {
         return refNo;
+    }
+
+    public String getPayMode() {
+        return payMode;
     }
 
     public int getSeqNo() {

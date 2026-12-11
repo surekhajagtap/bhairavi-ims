@@ -21,6 +21,10 @@ import in.bhairavi.app.investment.domain.ReturnCalculator.Calculation;
 import in.bhairavi.app.investment.infra.InvestmentRepository;
 import in.bhairavi.app.investor.InvestorFacade;
 import in.bhairavi.app.investor.InvestorRef;
+import in.bhairavi.app.notification.Alert;
+import in.bhairavi.app.notification.NotificationEvent;
+import in.bhairavi.app.shared.text.Texts;
+import in.bhairavi.app.notification.NotificationFacade;
 import in.bhairavi.app.payout.PayoutFacade;
 import in.bhairavi.app.shared.error.ApiException;
 import in.bhairavi.app.shared.numbering.NumberingService;
@@ -55,11 +59,14 @@ public class InvestmentService {
     private final AuditFacade audit;
     private final ChequeFacade cheques;
     private final PayoutFacade payouts;
+    private final NotificationFacade alerts;
     private final Clock clock;
 
     InvestmentService(InvestmentRepository repository, InvestorFacade investors, IdentityFacade identity,
-            NumberingService numbering, AuditFacade audit, ChequeFacade cheques, PayoutFacade payouts, Clock clock) {
+            NumberingService numbering, AuditFacade audit, ChequeFacade cheques, PayoutFacade payouts,
+            NotificationFacade alerts, Clock clock) {
         this.payouts = payouts;
+        this.alerts = alerts;
         this.cheques = cheques;
         this.repository = repository;
         this.investors = investors;
@@ -101,6 +108,11 @@ public class InvestmentService {
         requireStatus(investment, "Only a draft can be sent for approval.", InvestmentStatus.DRAFT);
         requireSecurityCheque(investment);
         investment.submit(clock.instant());
+        // NTF-02: approvers (Admin / Super Admin with INVESTMENT:ACTIVATE), not the person who sent it.
+        List<UUID> approvers = alerts.usersWithPermission("INVESTMENT:ACTIVATE").stream()
+                .filter(u -> !u.equals(actor.userId())).toList();
+        alerts.send(NotificationEvent.INVESTMENT_APPROVAL_WAITING, approvers,
+                alert(investment, "investment.waiting", actor.name()), ENTITY_TYPE, investment.getId(), null);
         return investment;
     }
 
@@ -123,6 +135,8 @@ public class InvestmentService {
         createPayouts(investment); // PAY-01: same transaction as the Ref. No. and the security cheque
         if (approval) {
             audit.record("APPROVE", ENTITY_TYPE, investment.getId(), null, Map.of("refNo", refNo));
+            notifyCreator(investment, actor, NotificationEvent.INVESTMENT_APPROVED,
+                    alert(investment, "investment.approved", actor.name()));
         }
         return investment;
     }
@@ -135,6 +149,8 @@ public class InvestmentService {
         investment.reject(requireReason(reason), actor.userId(), clock.instant());
         repository.flush();
         audit.record("REJECT", ENTITY_TYPE, investment.getId(), null, Map.of("reason", investment.getRejectionReason()));
+        notifyCreator(investment, actor, NotificationEvent.INVESTMENT_SENT_BACK,
+                alert(investment, "investment.sentBack", actor.name()));
         return investment;
     }
 
@@ -210,6 +226,28 @@ public class InvestmentService {
 
     // ------------------------------------------------------------------------------------------ helpers
 
+    private void notifyCreator(Investment i, AuthUser actor, NotificationEvent event, Alert alert) {
+        if (i.getCreatedBy() != null && !i.getCreatedBy().equals(actor.userId())) {
+            alerts.send(event, List.of(i.getCreatedBy()), alert, ENTITY_TYPE, i.getId(), null);
+        }
+    }
+
+    /** Plain-words alert (texts in i18n/alerts.properties) with the investment as its one line. */
+    private Alert alert(Investment i, String key, String person) {
+        String name = investors.find(i.getInvestorId())
+                .map(r -> Texts.get("line.customer", r.nameEn(), r.customerNo())).orElse("investor");
+        String kind = Texts.get(i.getType() == InvestmentType.FIXED ? "investment.kind.fixed" : "investment.kind.monthly");
+        String detail = i.getRefNo() == null ? kind : kind + " · " + Texts.get("line.noteNo", i.getRefNo());
+        Object[] args = {name, person, i.getRefNo() == null ? "" : i.getRefNo(),
+                i.getRejectionReason() == null ? "" : i.getRejectionReason()};
+        return new Alert(Texts.get(key + ".title", args), Texts.get(key + ".message", args),
+                List.of(new Alert.Line(name, detail, i.getAmount(), link(i))), null, link(i));
+    }
+
+    private static String link(Investment i) {
+        return "/investments/" + i.getId();
+    }
+
     /** Payout rows up to 12 months after today (or the investment date, if later); existing rows untouched. */
     private int createPayouts(Investment i) {
         java.time.LocalDate today = BusinessTime.today(clock);
@@ -218,7 +256,8 @@ public class InvestmentService {
         List<PayoutFacade.ScheduleRow> rows = c.schedule().stream()
                 .map(r -> new PayoutFacade.ScheduleRow(r.seq(), r.dueDate(), r.amount(), r.kind().name()))
                 .toList();
-        return payouts.addSchedule(i.getId(), i.getInvestorId(), i.getCreatedBy(), i.getRefNo(), rows);
+        return payouts.addSchedule(i.getId(), i.getInvestorId(), i.getCreatedBy(), i.getRefNo(),
+                i.getPayoutMode() == null ? null : i.getPayoutMode().name(), rows);
     }
 
     /**
