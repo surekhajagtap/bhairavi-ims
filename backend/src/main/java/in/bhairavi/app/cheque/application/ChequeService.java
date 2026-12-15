@@ -350,6 +350,17 @@ public class ChequeService implements ChequeFacade {
                 .update();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<in.bhairavi.app.cheque.SecurityChequeDetails> securityDetails(UUID leafId) {
+        return leaves.findById(leafId).map(l -> {
+            BankAccount a = accounts.findById(books.findById(l.getBookId()).orElseThrow().getBankAccountId()).orElseThrow();
+            return new in.bhairavi.app.cheque.SecurityChequeDetails(a.getBank(), a.getBranch(),
+                    a.getAccountNo(), l.getChequeNo(), l.getAmount(),
+                    l.getChequeDate());
+        });
+    }
+
     private ChequeRef ref(ChequeLeaf l) {
         return ref(l, booksById(), accountsById());
     }

@@ -11,6 +11,9 @@ public interface FilesFacade {
 
     Optional<FileInfo> find(UUID fileId);
 
+    /** The bytes of an active file (server side only, e.g. images printed into a PDF). */
+    Optional<byte[]> content(UUID fileId);
+
     /** Short-lived download link; throws {@code FILE_NOT_FOUND} if the file does not exist. */
     FileLink downloadLink(UUID fileId);
 
@@ -19,6 +22,12 @@ public interface FilesFacade {
      * (PDF/JPG/PNG) and size (5 MB) as for {@code POST /files}. Call inside the caller's transaction.
      */
     FileInfo uploadFor(MultipartFile file, String entityType, UUID entityId, String docType);
+
+    /**
+     * Stores bytes made by the app (e.g. the investment note PDF) as the next version of an entity's document type,
+     * with their SHA-256. Same type and size checks as uploads. Call inside the caller's transaction.
+     */
+    FileInfo storeFor(byte[] content, String fileName, String entityType, UUID entityId, String docType);
 
     /**
      * Soft-deletes one document of an entity (the row and the stored bytes are kept; the DELETE is audited).

@@ -154,6 +154,44 @@ describe('investment screens (INVT-01..04, approval)', () => {
     expect(await screen.findByRole('heading', { name: 'MOIN001/2026' })).toBeInTheDocument();
   });
 
+  it('an active investment has its note: print, download or share, with English or Marathi digits', async () => {
+    const asked: string[] = [];
+    mockApi({
+      'POST /api/v1/auth/refresh': { body: tokens() },
+      'GET /api/v1/me': { body: adminMe },
+      [`GET /api/v1/investments/${INV}`]: { body: investment({ status: 'ACTIVE', refNo: 'MOIN001/2026' }) },
+      [`GET /api/v1/investments/${INV}/note.pdf`]: ({ search }) => {
+        asked.push(search.toString());
+        return { body: '%PDF-1.7' };
+      },
+      [`GET /api/v1/investments/${INV}/notes`]: { body: [{ fileId: 'f1', digits: 'ENGLISH', version: 1, createdAt: '2026-12-14T05:00:00Z', sha256: 'ab' }] },
+      [`POST /api/v1/investments/${INV}/notes/remake`]: ({ body }) => {
+        asked.push(`remake:${(body as { reason: string }).reason}`);
+        return { body: [] };
+      },
+    });
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:note'), revokeObjectURL: vi.fn() }));
+    const user = userEvent.setup();
+    window.history.pushState({}, '', `/investments/${INV}`);
+    render(<App />);
+    const panel = await screen.findByLabelText('Investment note');
+    await user.click(within(panel).getByRole('button', { name: '१२३' }));
+    await user.click(within(panel).getByRole('button', { name: 'Download PDF' }));
+    await vi.waitFor(() => expect(asked).toEqual(['digits=MARATHI&download=true']));
+    expect(await screen.findByText('Note downloaded.')).toBeInTheDocument();
+    await user.click(within(panel).getByRole('button', { name: '123' }));
+    expect(within(panel).getByText(/Saved copy from 14\/12\/2026.*It does not change later/)).toBeInTheDocument();
+
+    // Correction after approval needs a reason; the old copy is kept.
+    await user.click(within(panel).getByRole('button', { name: 'Make a corrected note' }));
+    const dialog = screen.getByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Make corrected note' }));
+    expect(within(dialog).getByText('Please write the reason')).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText(/What was corrected/), 'Address corrected');
+    await user.click(within(dialog).getByRole('button', { name: 'Make corrected note' }));
+    await vi.waitFor(() => expect(asked).toContain('remake:Address corrected'));
+  });
+
   it('sending back needs a reason', async () => {
     const calls = mockApi({
       'POST /api/v1/auth/refresh': { body: tokens() },

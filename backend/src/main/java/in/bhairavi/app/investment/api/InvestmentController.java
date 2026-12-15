@@ -44,9 +44,13 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Investments")
 class InvestmentController {
 
+    private final in.bhairavi.app.investment.application.InvestmentNoteService notes;
+
     private final InvestmentService investments;
 
-    InvestmentController(InvestmentService investments) {
+    InvestmentController(InvestmentService investments,
+            in.bhairavi.app.investment.application.InvestmentNoteService notes) {
+        this.notes = notes;
         this.investments = investments;
     }
 
@@ -77,6 +81,42 @@ class InvestmentController {
     ResponseEntity<InvestmentResponse> create(@Valid @RequestBody InvestmentRequest req) {
         Investment i = investments.create(CurrentUser.require(), req.investorId(), req.toDraft());
         return ResponseEntity.created(URI.create("/api/v1/investments/" + i.getId())).body(response(i));
+    }
+
+    @Operation(summary = "Investment note PDF for print, download and share (INVT-06, 07); digits ENGLISH or MARATHI")
+    @GetMapping(path = "/{id}/note.pdf", produces = org.springframework.http.MediaType.APPLICATION_PDF_VALUE)
+    @PreAuthorize("hasAuthority('INVESTMENT:VIEW')")
+    org.springframework.http.ResponseEntity<byte[]> note(@PathVariable UUID id,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "ENGLISH")
+            in.bhairavi.app.investment.application.InvestmentNoteService.Digits digits,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean download) {
+        var actor = CurrentUser.require();
+        byte[] pdf = notes.pdf(actor, id, digits);
+        String name = in.bhairavi.app.investment.application.InvestmentNoteService.fileName(investments.get(actor, id));
+        return org.springframework.http.ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        (download ? "attachment" : "inline") + "; filename=\"" + name + "\"")
+                .header(org.springframework.http.HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(pdf);
+    }
+
+    record RemakeRequest(@jakarta.validation.constraints.Size(max = 1000) String reason) {
+    }
+
+    @Operation(summary = "Saved copies of the note (version, date, SHA-256)")
+    @GetMapping("/{id}/notes")
+    @PreAuthorize("hasAuthority('INVESTMENT:VIEW')")
+    java.util.List<in.bhairavi.app.investment.application.InvestmentNoteService.SavedNote> notes(@PathVariable UUID id) {
+        return notes.saved(CurrentUser.require(), id);
+    }
+
+    @Operation(summary = "Correction after approval: make a new version of the note with a reason; old copies are kept")
+    @PostMapping("/{id}/notes/remake")
+    @PreAuthorize("hasAuthority('INVESTMENT:ACTIVATE')")
+    java.util.List<in.bhairavi.app.investment.application.InvestmentNoteService.SavedNote> remakeNote(@PathVariable UUID id,
+            @jakarta.validation.Valid @RequestBody RemakeRequest r) {
+        return notes.remake(CurrentUser.require(), id, r.reason());
     }
 
     @GetMapping("/{id}")

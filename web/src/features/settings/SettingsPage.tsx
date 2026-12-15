@@ -5,12 +5,14 @@ import { useAuth } from '../../app/auth';
 import { PageHeader } from '../../components/PageHeader';
 import { FirmTab } from './FirmTab';
 import { HolidaysTab } from './HolidaysTab';
+import { NoteWordingTab } from './NoteWordingTab';
 import { OfficeTab } from './OfficeTab';
 
 const TABS = [
   { key: 'firm', label: 'Firm' },
   { key: 'office', label: 'Office and alerts' },
   { key: 'holidays', label: 'Holidays' },
+  { key: 'note', label: 'Note wording' },
 ] as const;
 
 export function SettingsPage() {
@@ -31,6 +33,7 @@ export function SettingsPage() {
         {tab === 'firm' && <FirmTab editable={editable} />}
         {tab === 'office' && <OfficeTab editable={editable} />}
         {tab === 'holidays' && <HolidaysTab editable={editable} />}
+        {tab === 'note' && <NoteWordingTab editable={editable} />}
       </Paper>
     </>
   );

@@ -13,8 +13,10 @@ public enum NotificationEvent {
     MATURITY_DUE("Maturity due", true),
     BIRTHDAY("Investor birthday", false),
     ANNIVERSARY("Investor wedding anniversary", false),
-    TASK_AMBER("To-do running late", false),
-    TASK_BREACHED("To-do past its time", true),
+    TASK_ASSIGNED("New to-do for you", false),
+    TASK_UPDATED("To-do finished, not possible or sent back", false),
+    TASK_AMBER("To-do time almost over", false),
+    TASK_BREACHED("To-do time is over", true),
     CHEQUE_BOOK_LOW("Cheque book running out", false);
 
     private final String label;

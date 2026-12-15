@@ -1,4 +1,4 @@
-import { Box, Card, CardActionArea, CardContent, Grid, Paper, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, CardActionArea, CardContent, Grid, Paper, Typography } from '@mui/material';
 import { Link } from 'react-router';
 
 import { useAuth } from '../../app/auth';
@@ -7,13 +7,34 @@ import { PageHeader } from '../../components/PageHeader';
 import { formatDate, ROLE_LABELS } from '../../lib/format';
 import { formatRupees } from '../../lib/money';
 import { useMyEmployee } from '../employees/api';
+import { useOffice } from '../settings/api';
+
+/** ATT-01: staff cannot check in until the office position is set. */
+function OfficeWarning() {
+  const office = useOffice();
+  if (!office.data || (office.data.officeLat != null && office.data.officeLng != null)) return null;
+  return (
+    <Alert
+      severity="warning"
+      sx={{ mb: 2 }}
+      action={
+        <Button component={Link} to="/settings?tab=office" color="inherit" size="small">
+          Set office location
+        </Button>
+      }
+    >
+      The office location is not set yet, so staff cannot check in on the phone. Please set it in Settings → Office.
+    </Alert>
+  );
+}
 
 export function HomePage() {
-  const { me } = useAuth();
+  const { me, can } = useAuth();
   const shortcuts = (me?.menu ?? []).filter((m) => m.key !== 'home' && m.key && MENU_ROUTES[m.key]);
   return (
     <>
       <PageHeader title={`Welcome, ${me?.name ?? ''}`} subtitle="The dashboard arrives in release 2." />
+      {can('SETTINGS:EDIT') && <OfficeWarning />}
       {me?.role !== 'SUPER_ADMIN' && <MyDetails />}
       <Typography variant="subtitle1" sx={{ mb: 1 }}>
         Your screens

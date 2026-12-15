@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/task-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a to-do type (Super Admin) */
+        put: operations["changeType"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/office": {
         parameters: {
             query?: never;
@@ -82,6 +99,23 @@ export interface paths {
         /** My alert channels per event; important alerts are always on (NTF-03) */
         get: operations["prefs"];
         put: operations["setPrefs"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/note-templates/{key}/{language}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change one wording (Super Admin); old and new text go to the activity log */
+        put: operations["update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -156,6 +190,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** To-do board: TODAY (mine, late ones included), LATER, LATE, GIVEN (by me), FINISHED, ALL */
+        get: operations["list_1"];
+        put?: never;
+        /** Give a to-do to one or many people (TASK-01, 02); one copy per person */
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start working on it */
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The person who gave it sends it back with a reason; time starts again */
+        post: operations["reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a photo (kind=PHOTO) or another file (kind=FILE): PDF, JPG or PNG up to 5 MB */
+        post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Done, with an optional remark (TASK-03) */
+        post: operations["done"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/cant-do": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Can't do, with the reason (TASK-03) */
+        post: operations["cantDo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The person who gave it accepts the work: closed */
+        post: operations["accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/task-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** To-do types with their usual time (TASK-05) */
+        get: operations["listTypes"];
+        put?: never;
+        /** Add a to-do type (Super Admin) */
+        post: operations["addType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/payouts/{id}/paid": {
         parameters: {
             query?: never;
@@ -198,10 +370,10 @@ export interface paths {
             cookie?: never;
         };
         /** Investors in my scope, newest first; q searches name, customer no. and mobile */
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         /** Create an investor (INVR-01); response lists possible duplicates (INVR-02) */
-        post: operations["create_1"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -219,7 +391,7 @@ export interface paths {
         get: operations["documents"];
         put?: never;
         /** Upload a document (PDF/JPG/PNG, max 5 MB) as the next version of its type (INVR-03) */
-        post: operations["upload"];
+        post: operations["upload_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -234,10 +406,10 @@ export interface paths {
             cookie?: never;
         };
         /** Investments in my scope, newest first; filter by status or investor */
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         /** Create an investment as a draft (INVT-01) */
-        post: operations["create_2"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -272,6 +444,23 @@ export interface paths {
         put?: never;
         /** Reject with a reason; the investment goes back to draft */
         post: operations["reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investments/{id}/notes/remake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correction after approval: make a new version of the note with a reason; old copies are kept */
+        post: operations["remakeNote"];
         delete?: never;
         options?: never;
         head?: never;
@@ -339,7 +528,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Upload a PDF, JPG or PNG (max 5 MB); returns the file id */
-        post: operations["upload_1"];
+        post: operations["upload_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -354,10 +543,10 @@ export interface paths {
             cookie?: never;
         };
         /** Employees (everyone except the Super Admin); salary only with EMPLOYEE:SALARY_VIEW (EMP-03) */
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         /** Create an employee: login with the role's default rights + profile (EMP-01) */
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -374,7 +563,7 @@ export interface paths {
         get: operations["documents_1"];
         put?: never;
         /** Upload a document (AADHAAR, PAN, PHOTO, OTHER); a PHOTO becomes the profile photo */
-        post: operations["upload_2"];
+        post: operations["upload_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -552,6 +741,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attendance/check-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check out with location; hours worked (ATT-05) */
+        post: operations["checkOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check in with GPS (ATT-02..04): inside the office circle, or outside with an outside-office to-do */
+        post: operations["checkIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/{id}": {
         parameters: {
             query?: never;
@@ -566,7 +789,24 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update"];
+        patch: operations["update_1"];
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/checklist/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Tick or untick a checklist line */
+        patch: operations["tick"];
         trace?: never;
     };
     "/api/v1/investors/{id}": {
@@ -584,7 +824,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Update an investor (all fields; omit aadhaar/pan/bankAccount to keep them) */
-        patch: operations["update_1"];
+        patch: operations["update_2"];
         trace?: never;
     };
     "/api/v1/investments/{id}": {
@@ -601,7 +841,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Change a draft's terms */
-        patch: operations["update_2"];
+        patch: operations["update_3"];
         trace?: never;
     };
     "/api/v1/investments/{id}/payout-amount": {
@@ -634,7 +874,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_3"];
+        patch: operations["update_4"];
         trace?: never;
     };
     "/api/v1/bank-accounts/{id}": {
@@ -671,6 +911,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One to-do with its checklist and files */
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People I may give to-dos to (myself included) */
+        get: operations["people"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/permissions/catalog": {
         parameters: {
             query?: never;
@@ -696,7 +970,7 @@ export interface paths {
             cookie?: never;
         };
         /** Payouts in my scope by due date: today, this week, this month, overdue or all (PAY-03) */
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -713,7 +987,7 @@ export interface paths {
             cookie?: never;
         };
         /** My alerts, newest first, with the unread count (NTF-01 bell) */
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -731,6 +1005,23 @@ export interface paths {
         };
         /** Unread count only (polled by the bell) */
         get: operations["unread"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/note-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The note wording with its {{placeholders}} (INVT-06) */
+        get: operations["list_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -782,6 +1073,40 @@ export interface paths {
         };
         /** Possible duplicates by mobile or PAN (INVR-02), across all investors */
         get: operations["duplicates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investments/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Saved copies of the note (version, date, SHA-256) */
+        get: operations["notes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investments/{id}/note.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Investment note PDF for print, download and share (INVT-06, 07); digits ENGLISH or MARATHI */
+        get: operations["note"];
         put?: never;
         post?: never;
         delete?: never;
@@ -875,6 +1200,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everyone I may see on a date, or one person's month (scope OWN / TEAM / ALL) */
+        get: operations["list_8"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today for the app: office set?, must I check in?, my record */
+        get: operations["today"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My month (ATT-07), month as yyyy-MM */
+        get: operations["mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/investors/{id}/documents/{fileId}": {
         parameters: {
             query?: never;
@@ -951,6 +1327,20 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        TypeRequest: {
+            name: string;
+            /** Format: double */
+            usualHours: number;
+            active?: boolean;
+        };
+        TypeResponse: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            /** Format: int32 */
+            defaultTatMin?: number;
+            active?: boolean;
+        };
         OfficeRequest: {
             officeLat: number;
             officeLng: number;
@@ -997,6 +1387,9 @@ export interface components {
             stampFileId?: string;
             /** Format: uuid */
             signatureFileId?: string;
+            proprietorName?: string;
+            proprietorNameMr?: string;
+            proprietorMobile?: string;
         };
         FirmProfile: {
             name?: string;
@@ -1009,6 +1402,9 @@ export interface components {
             stampFileId?: string;
             /** Format: uuid */
             signatureFileId?: string;
+            proprietorName?: string;
+            proprietorNameMr?: string;
+            proprietorMobile?: string;
         };
         EmailEventsRequest: {
             events: {
@@ -1017,13 +1413,13 @@ export interface components {
         };
         EmailEventDto: {
             /** @enum {string} */
-            event?: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW";
+            event?: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_ASSIGNED" | "TASK_UPDATED" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW";
             label?: string;
             enabled?: boolean;
         };
         PrefChange: {
             /** @enum {string} */
-            event: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW";
+            event: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_ASSIGNED" | "TASK_UPDATED" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW";
             channels: {
                 [key: string]: boolean;
             };
@@ -1033,12 +1429,23 @@ export interface components {
         };
         PrefDto: {
             /** @enum {string} */
-            event: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW";
+            event: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_ASSIGNED" | "TASK_UPDATED" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW";
             label?: string;
             critical?: boolean;
             channels: {
                 [key: string]: boolean;
             };
+        };
+        WordingRequest: {
+            body: string;
+        };
+        Template: {
+            key?: string;
+            language?: string;
+            body?: string;
+            hint?: string;
+            /** Format: date-time */
+            updatedAt?: string;
         };
         WebPushKeys: {
             p256dh: string;
@@ -1066,6 +1473,93 @@ export interface components {
         BulkResult: {
             /** Format: int32 */
             updated?: number;
+        };
+        CreateRequest: {
+            title: string;
+            details?: string;
+            /** Format: uuid */
+            typeId?: string;
+            assigneeIds?: string[];
+            /** @enum {string} */
+            priority?: "LOW" | "NORMAL" | "HIGH";
+            /** Format: double */
+            tatHours?: number;
+            /** Format: date-time */
+            dueAt?: string;
+            outsideOffice?: boolean;
+            checklist?: string[];
+        };
+        ChecklistLine: {
+            /** Format: uuid */
+            id?: string;
+            text?: string;
+            done?: boolean;
+        };
+        FileInfo: {
+            /** Format: uuid */
+            id?: string;
+            fileName?: string;
+            mime?: string;
+            /** Format: int64 */
+            size?: number;
+            entityType?: string;
+            /** Format: uuid */
+            entityId?: string;
+            docType?: string;
+            /** Format: int32 */
+            docVersion?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            sha256?: string;
+        };
+        Person: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+        };
+        TaskResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            groupId?: string;
+            title?: string;
+            details?: string;
+            type?: components["schemas"]["TypeResponse"];
+            assignee?: components["schemas"]["Person"];
+            assigner?: components["schemas"]["Person"];
+            /** @enum {string} */
+            priority?: "LOW" | "NORMAL" | "HIGH";
+            outsideOffice?: boolean;
+            /** @enum {string} */
+            status?: "TODO" | "IN_PROGRESS" | "DONE" | "CANT_DO" | "CLOSED";
+            /** @enum {string} */
+            slaState?: "GREEN" | "AMBER" | "RED";
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: int32 */
+            tatMin?: number;
+            /** Format: date-time */
+            dueAt?: string;
+            /** Format: date-time */
+            doneAt?: string;
+            doneRemark?: string;
+            cantDoReason?: string;
+            /** Format: date-time */
+            closedAt?: string;
+            /** Format: int32 */
+            reopenCount?: number;
+            automatic?: boolean;
+            link?: string;
+            canWork?: boolean;
+            canCheck?: boolean;
+            checklist?: components["schemas"]["ChecklistLine"][];
+            files?: components["schemas"]["FileInfo"][];
+        };
+        ReasonRequest: {
+            reason?: string;
+        };
+        RemarkRequest: {
+            remark?: string;
         };
         PaidRequest: {
             /** Format: date */
@@ -1184,22 +1678,6 @@ export interface components {
         SavedResponse: {
             investor?: components["schemas"]["InvestorResponse"];
             duplicates?: components["schemas"]["DuplicateDto"][];
-        };
-        FileInfo: {
-            /** Format: uuid */
-            id?: string;
-            fileName?: string;
-            mime?: string;
-            /** Format: int64 */
-            size?: number;
-            entityType?: string;
-            /** Format: uuid */
-            entityId?: string;
-            docType?: string;
-            /** Format: int32 */
-            docVersion?: number;
-            /** Format: date-time */
-            createdAt?: string;
         };
         InvestmentRequest: {
             /** Format: uuid */
@@ -1350,8 +1828,19 @@ export interface components {
             en?: string;
             mr?: string;
         };
-        ReasonRequest: {
+        RemakeRequest: {
             reason?: string;
+        };
+        SavedNote: {
+            /** Format: uuid */
+            fileId?: string;
+            /** @enum {string} */
+            digits?: "ENGLISH" | "MARATHI";
+            /** Format: int32 */
+            version?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            sha256?: string;
         };
         HolidayRequest: {
             /** Format: date */
@@ -1561,6 +2050,42 @@ export interface components {
             /** @enum {string} */
             clientType: "WEB" | "MOBILE";
         };
+        CheckRequest: {
+            lat: number;
+            lng: number;
+            /** Format: double */
+            accuracyM?: number;
+            mocked?: boolean;
+            lateReason?: string;
+        };
+        AttendanceResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            userId?: string;
+            userName?: string;
+            /** Format: date */
+            workDate?: string;
+            /** @enum {string} */
+            status?: "PRESENT" | "LATE" | "OUT_ON_DUTY" | "ABSENT";
+            /** Format: date-time */
+            inAt?: string;
+            /** Format: int32 */
+            inDistanceM?: number;
+            /** Format: int32 */
+            minutesLate?: number;
+            lateReason?: string;
+            /** Format: uuid */
+            taskId?: string;
+            /** Format: date-time */
+            outAt?: string;
+            /** Format: int32 */
+            outDistanceM?: number;
+            /** Format: int32 */
+            workedMin?: number;
+            flagged?: boolean;
+            flagReason?: string;
+        };
         UpdateUserRequest: {
             name: string;
             mobile: string;
@@ -1568,6 +2093,9 @@ export interface components {
             email: string;
             /** Format: uuid */
             reportsTo?: string;
+        };
+        TickRequest: {
+            done?: boolean;
         };
         UpdateInvestmentRequest: {
             terms: components["schemas"]["TermsRequest"];
@@ -1605,6 +2133,17 @@ export interface components {
         };
         WebPushKey: {
             publicKey?: string;
+        };
+        PageResponseTaskResponse: {
+            content?: components["schemas"]["TaskResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
         };
         PageResponsePayoutResponse: {
             content?: components["schemas"]["PayoutResponse"][];
@@ -1769,6 +2308,16 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
+        TodayResponse: {
+            /** Format: date */
+            date?: string;
+            officeSet?: boolean;
+            required?: boolean;
+            workingDay?: boolean;
+            /** Format: int32 */
+            radiusM?: number;
+            record?: components["schemas"]["AttendanceResponse"];
+        };
     };
     responses: never;
     parameters: never;
@@ -1800,6 +2349,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserDetailResponse"];
+                };
+            };
+        };
+    };
+    changeType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TypeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TypeResponse"];
                 };
             };
         };
@@ -1980,6 +2555,33 @@ export interface operations {
             };
         };
     };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                language: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WordingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Template"];
+                };
+            };
+        };
+    };
     subscribe: {
         parameters: {
             query?: never;
@@ -2092,6 +2694,255 @@ export interface operations {
             };
         };
     };
+    list_1: {
+        parameters: {
+            query?: {
+                view?: "TODAY" | "LATER" | "LATE" | "GIVEN" | "FINISHED" | "ALL";
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseTaskResponse"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"][];
+                };
+            };
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"];
+                };
+            };
+        };
+    };
+    reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"];
+                };
+            };
+        };
+    };
+    upload: {
+        parameters: {
+            query?: {
+                kind?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FileInfo"];
+                };
+            };
+        };
+    };
+    done: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RemarkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"];
+                };
+            };
+        };
+    };
+    cantDo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"];
+                };
+            };
+        };
+    };
+    accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"];
+                };
+            };
+        };
+    };
+    listTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TypeResponse"][];
+                };
+            };
+        };
+    };
+    addType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TypeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TypeResponse"];
+                };
+            };
+        };
+    };
     paid: {
         parameters: {
             query?: never;
@@ -2142,7 +2993,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query: {
                 q?: string;
@@ -2165,7 +3016,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2211,7 +3062,7 @@ export interface operations {
             };
         };
     };
-    upload: {
+    upload_1: {
         parameters: {
             query: {
                 docType: string;
@@ -2242,7 +3093,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "PENDING_APPROVAL" | "ACTIVE" | "NOTICE_GIVEN" | "MATURED" | "CANCELLED";
@@ -2271,7 +3122,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -2339,6 +3190,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["InvestmentResponse"];
+                };
+            };
+        };
+    };
+    remakeNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemakeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SavedNote"][];
                 };
             };
         };
@@ -2435,7 +3312,7 @@ export interface operations {
             };
         };
     };
-    upload_1: {
+    upload_2: {
         parameters: {
             query?: {
                 entityType?: string;
@@ -2466,7 +3343,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2486,7 +3363,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2532,7 +3409,7 @@ export interface operations {
             };
         };
     };
-    upload_2: {
+    upload_3: {
         parameters: {
             query: {
                 docType: string;
@@ -2851,6 +3728,54 @@ export interface operations {
             };
         };
     };
+    checkOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttendanceResponse"];
+                };
+            };
+        };
+    };
+    checkIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttendanceResponse"];
+                };
+            };
+        };
+    };
     get: {
         parameters: {
             query?: never;
@@ -2873,7 +3798,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2895,6 +3820,33 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserResponse"];
+                };
+            };
+        };
+    };
+    tick: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TickRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"];
                 };
             };
         };
@@ -2921,7 +3873,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2969,7 +3921,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -3043,7 +3995,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -3115,6 +4067,48 @@ export interface operations {
             };
         };
     };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"];
+                };
+            };
+        };
+    };
+    people: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Person"][];
+                };
+            };
+        };
+    };
     catalog: {
         parameters: {
             query: {
@@ -3137,7 +4131,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 due?: "TODAY" | "WEEK" | "MONTH" | "OVERDUE" | "ALL";
@@ -3167,7 +4161,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: {
                 unreadOnly?: boolean;
@@ -3206,6 +4200,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Unread"];
+                };
+            };
+        };
+    };
+    list_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Template"][];
                 };
             };
         };
@@ -3270,6 +4284,53 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DuplicateDto"][];
+                };
+            };
+        };
+    };
+    notes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SavedNote"][];
+                };
+            };
+        };
+    };
+    note: {
+        parameters: {
+            query?: {
+                digits?: "ENGLISH" | "MARATHI";
+                download?: boolean;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
         };
@@ -3394,6 +4455,72 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PageResponseEntry"];
+                };
+            };
+        };
+    };
+    list_8: {
+        parameters: {
+            query?: {
+                date?: string;
+                month?: string;
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttendanceResponse"][];
+                };
+            };
+        };
+    };
+    today: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TodayResponse"];
+                };
+            };
+        };
+    };
+    mine: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttendanceResponse"][];
                 };
             };
         };

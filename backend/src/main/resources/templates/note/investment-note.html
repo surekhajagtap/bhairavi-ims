@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="utf-8">
+<title th:text="${refNo}">Investment note</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Noto Sans", "Noto Sans Devanagari", Arial, sans-serif; color: #111; font-size: 13.5px; }
+  .page { position: relative; min-height: 10.8in; padding: 0 0.1in; }
+  .watermark { position: absolute; top: 3.2in; left: 50%; width: 3.6in; margin-left: -1.8in; opacity: 0.07; z-index: 0; }
+  .content { position: relative; z-index: 1; }
+  .head { display: flex; align-items: center; gap: 16px; border-bottom: 3px solid #e8650a; padding-bottom: 8px; }
+  .head img { height: 92px; }
+  .firm { flex: 1; text-align: center; }
+  .firm h1 { margin: 0; font-size: 30px; letter-spacing: 1px; color: #7b1f2b; }
+  .firm .tag { font-style: italic; color: #e8650a; font-size: 15px; margin-top: 2px; }
+  .addr { text-align: center; font-size: 12px; margin-top: 6px; }
+  .prop { text-align: center; font-weight: 700; font-size: 13px; margin: 2px 0 10px; }
+  .row { display: flex; justify-content: space-between; margin: 7px 0; }
+  .line { margin: 7px 0; }
+  .label { font-weight: 700; }
+  .cheque { margin: 7px 0; line-height: 1.6; }
+  h2 { font-size: 15px; margin: 16px 0 6px; text-decoration: underline; }
+  .mr { font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 15px; line-height: 1.75; }
+  .mr p { margin: 6px 0; text-align: justify; }
+  .signs { display: flex; justify-content: space-between; margin-top: 46px; }
+  .sign { width: 46%; position: relative; }
+  .sign .title { font-weight: 700; margin-bottom: 30px; }
+  .sign .imgs { position: absolute; right: 0; top: 4px; height: 70px; display: flex; gap: 6px; }
+  .sign .imgs img { max-height: 70px; max-width: 110px; }
+  .footer { position: absolute; bottom: 0.1in; left: 0.1in; right: 0.1in; display: flex; justify-content: space-between;
+            border-top: 2px solid #e8650a; padding-top: 6px; font-weight: 700; color: #7b1f2b; letter-spacing: 0.5px; white-space: pre; }
+</style>
+</head>
+<body>
+<div class="page">
+  <img class="watermark" th:if="${logo}" th:src="${logo}" alt="">
+  <div class="content">
+    <div class="head">
+      <img th:if="${logo}" th:src="${logo}" alt="logo">
+      <div class="firm">
+        <h1 th:text="${firmName}">BHAIRAVI INVESTOR'S</h1>
+        <div class="tag" th:text="${tagline}">Way to Grow Your Wealth …</div>
+      </div>
+    </div>
+    <div class="addr" th:if="${address}" th:text="'Address: ' + ${address}">Address</div>
+    <div class="prop" th:if="${proprietor}">Prop. <span th:text="${proprietor}"></span><span th:if="${proprietorMobile}"> Mo. No. <span th:text="${proprietorMobile}"></span></span></div>
+
+    <div class="row"><div><span class="label">Ref. No. :</span> <span th:text="${refNo}"></span></div>
+      <div><span class="label">Date:</span> <span th:text="${date}"></span></div></div>
+    <div class="line"><span class="label">Name of Investor:</span> <span th:text="${investorName}"></span></div>
+    <div class="line" th:if="${investorAddress}"><span class="label">Address:</span> <span th:text="${investorAddress}"></span></div>
+    <div class="line" th:if="${aadhaar}"><span class="label">ID No. :</span> UID: <span th:text="${aadhaar}"></span></div>
+    <div class="line"><span class="label">INVESTMENT MODE:</span> <span th:text="${mode}"></span></div>
+    <div class="line"><span class="label">Investment Amount:</span> <span th:text="${amount}"></span></div>
+    <div class="cheque" th:if="${chequeNo}">
+      <span class="label">Security Cheque Details :</span>
+      Bank Name: <span th:text="${chequeBank}"></span>
+      <span th:if="${chequeBranch}">Branch: <span th:text="${chequeBranch}"></span></span>
+      A/c No.: <span th:text="${chequeAccount}"></span><br>
+      Cheq no. <span th:text="${chequeNo}"></span>&nbsp;&nbsp; Cheque Amount: <span th:text="${chequeAmount}"></span>&nbsp;&nbsp;
+      Date: <span th:text="${chequeDate}"></span>
+    </div>
+
+    <h2>Investment Note:</h2>
+    <div class="mr" lang="mr">
+      <p th:each="c : ${clauses}" th:text="${c}">clause</p>
+    </div>
+
+    <div class="signs mr" lang="mr">
+      <div class="sign">
+        <div class="title" th:text="${signTaker}">लिहून घेणार</div>
+        <div>नाव : <span th:text="${takerName}"></span></div>
+        <div>सही : ______________________</div>
+      </div>
+      <div class="sign">
+        <div class="title" th:text="${signGiver}">लिहून देणार</div>
+        <div class="imgs"><img th:if="${stamp}" th:src="${stamp}" alt="stamp"><img th:if="${signature}" th:src="${signature}" alt="signature"></div>
+        <div>नाव : <span th:text="${giverName}"></span></div>
+        <div>सही : ______________________</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer" th:text="${footer}">THINK EQUITY !     THINK BHAIRAVI INVESTORS!!</div>
+</div>
+</body>
+</html>

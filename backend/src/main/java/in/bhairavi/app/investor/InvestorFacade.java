@@ -9,6 +9,9 @@ public interface InvestorFacade {
     /** Active (not deleted) investor, regardless of the caller's data scope. */
     Optional<InvestorRef> find(UUID investorId);
 
+    /** Name, address and masked Aadhaar for the investment note; never the full Aadhaar (NFR-04). */
+    Optional<InvestorNoteDetails> noteDetails(UUID investorId);
+
     /** The investor if the user may see it under their INVESTOR:VIEW scope (own / team / all), else empty. */
     Optional<InvestorRef> findVisible(in.bhairavi.app.shared.security.AuthUser user, UUID investorId);
 }

@@ -34,6 +34,11 @@ class S3FileStorage implements FileStorage {
     }
 
     @Override
+    public byte[] get(String key) {
+        return s3.getObjectAsBytes(g -> g.bucket(bucket).key(key)).asByteArray();
+    }
+
+    @Override
     public String downloadUrl(UUID fileId, String key, String fileName, String mime, Instant expiresAt) {
         Duration ttl = Duration.between(Instant.now(), expiresAt);
         return presigner.presignGetObject(r -> r

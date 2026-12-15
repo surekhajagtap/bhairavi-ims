@@ -29,7 +29,10 @@ final class SettingsDtos {
             @Size(max = 60) String registrationNo,
             UUID logoFileId,
             UUID stampFileId,
-            UUID signatureFileId) {
+            UUID signatureFileId,
+            @Size(max = 120) String proprietorName,
+            @Size(max = 120) String proprietorNameMr,
+            @Size(max = 15) String proprietorMobile) {
     }
 
     /** Times are IST wall-clock times, e.g. "10:00". Weekly off as day names, e.g. ["SUNDAY"]. */

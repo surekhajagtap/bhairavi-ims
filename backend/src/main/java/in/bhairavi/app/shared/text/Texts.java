@@ -15,6 +15,7 @@ public final class Texts {
 
     private static final Locale EN = Locale.ENGLISH;
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEEE, d MMM yyyy", EN);
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("h:mm a", EN);
 
     private Texts() {
     }
@@ -30,6 +31,11 @@ public final class Texts {
         all[0] = n;
         System.arraycopy(args, 0, all, 1, args.length);
         return get(key + (n == 1 ? ".one" : ".many"), all);
+    }
+
+    /** Date and time the way people say it: "Saturday, 9 Jan 2027, 10:30 am" (IST wall-clock time). */
+    public static String dayTime(java.time.LocalDateTime t) {
+        return DAY.format(t) + ", " + TIME.format(t).toLowerCase(EN);
     }
 
     /** A business date the way people say it: "Saturday, 9 Jan 2027". */

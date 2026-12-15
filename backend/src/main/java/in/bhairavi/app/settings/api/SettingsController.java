@@ -58,7 +58,8 @@ class SettingsController {
     @PreAuthorize("hasAuthority('SETTINGS:EDIT')")
     FirmProfile updateFirm(@Valid @RequestBody FirmRequest r) {
         return settings.updateFirm(new SettingsService.FirmUpdate(r.name(), r.address(), r.phone(),
-                r.registrationNo(), r.logoFileId(), r.stampFileId(), r.signatureFileId()));
+                r.registrationNo(), r.logoFileId(), r.stampFileId(), r.signatureFileId(), r.proprietorName(),
+                r.proprietorNameMr(), r.proprietorMobile()));
     }
 
     @GetMapping("/settings/office")

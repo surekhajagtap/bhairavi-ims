@@ -13,6 +13,9 @@ const schema = z.object({
   address: z.string().max(1000),
   phone: z.string().max(40),
   registrationNo: z.string().max(60),
+  proprietorName: z.string().max(120),
+  proprietorNameMr: z.string().max(120),
+  proprietorMobile: z.string().max(15),
   logoFileId: z.string().optional(),
   stampFileId: z.string().optional(),
   signatureFileId: z.string().optional(),
@@ -24,12 +27,15 @@ const toForm = (f: FirmProfile): Form => ({
   address: f.address ?? '',
   phone: f.phone ?? '',
   registrationNo: f.registrationNo ?? '',
+  proprietorName: f.proprietorName ?? '',
+  proprietorNameMr: f.proprietorNameMr ?? '',
+  proprietorMobile: f.proprietorMobile ?? '',
   logoFileId: f.logoFileId,
   stampFileId: f.stampFileId,
   signatureFileId: f.signatureFileId,
 });
 
-/** Firm profile used on investment notes and invoices (name, address, logo, stamp, signature). */
+/** Firm profile used on investment notes and invoices (name, address, proprietor, logo, stamp, signature). */
 export function FirmTab({ editable }: { editable: boolean }) {
   const firm = useFirm();
   if (firm.isPending) return <CircularProgress />;
@@ -50,6 +56,9 @@ function FirmForm({ initial, editable }: { initial: FirmProfile; editable: boole
       address: blankToUndefined(v.address),
       phone: blankToUndefined(v.phone),
       registrationNo: blankToUndefined(v.registrationNo),
+      proprietorName: blankToUndefined(v.proprietorName),
+      proprietorNameMr: blankToUndefined(v.proprietorNameMr),
+      proprietorMobile: blankToUndefined(v.proprietorMobile),
     });
     form.reset(toForm(saved));
     notify('Firm details saved.');
@@ -80,6 +89,9 @@ function FirmForm({ initial, editable }: { initial: FirmProfile; editable: boole
             <TextField label="Address" multiline minRows={3} disabled={!editable} {...form.register('address')} />
             <TextField label="Phone" disabled={!editable} {...form.register('phone')} />
             <TextField label="Registration no." disabled={!editable} {...form.register('registrationNo')} />
+            <TextField label="Proprietor name (on the note)" placeholder="Daulat Shewale" disabled={!editable} {...form.register('proprietorName')} />
+            <TextField label="Proprietor name in Marathi (signature line)" placeholder="दौलत अरुण शेवाळे" disabled={!editable} {...form.register('proprietorNameMr')} />
+            <TextField label="Proprietor mobile (on the note)" disabled={!editable} {...form.register('proprietorMobile')} />
           </Stack>
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>

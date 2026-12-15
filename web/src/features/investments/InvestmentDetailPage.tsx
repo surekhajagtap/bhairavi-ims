@@ -28,6 +28,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { useNotify } from '../../components/Notifier';
 import { PageHeader } from '../../components/PageHeader';
+import { NoteButtons } from './NoteButtons';
 import { errorMessage } from '../../lib/errors';
 import { formatDate, formatDateTime } from '../../lib/format';
 import { formatRupees, paiseToInput, rupeesToPaise } from '../../lib/money';
@@ -135,6 +136,8 @@ function InvestmentDetail({ i }: { i: Investment }) {
           <Button onClick={() => setDialog('override')}>{fixed ? 'Change maturity amount' : 'Change return amount'}</Button>
         )}
       </Box>
+
+      {i.status === 'ACTIVE' && i.refNo && <NoteButtons investmentId={i.id!} refNo={i.refNo} />}
 
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 7 }}>

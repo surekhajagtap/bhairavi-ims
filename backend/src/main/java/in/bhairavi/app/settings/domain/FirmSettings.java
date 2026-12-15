@@ -32,6 +32,16 @@ public class FirmSettings extends AuditedEntity {
     private String phone;
     @Column(name = "registration_no")
     private String registrationNo;
+
+    /** Proprietor printed on the investment note header and signature line (owner decision F, 9 Dec 2026). */
+    @Column(name = "proprietor_name")
+    private String proprietorName;
+
+    @Column(name = "proprietor_name_mr")
+    private String proprietorNameMr;
+
+    @Column(name = "proprietor_mobile")
+    private String proprietorMobile;
     @Column(name = "logo_file_id")
     private UUID logoFileId;
     @Column(name = "stamp_file_id")
@@ -72,7 +82,11 @@ public class FirmSettings extends AuditedEntity {
     }
 
     public void updateFirm(String name, String address, String phone, String registrationNo, UUID logoFileId,
-            UUID stampFileId, UUID signatureFileId) {
+            UUID stampFileId, UUID signatureFileId, String proprietorName, String proprietorNameMr,
+            String proprietorMobile) {
+        this.proprietorName = proprietorName;
+        this.proprietorNameMr = proprietorNameMr;
+        this.proprietorMobile = proprietorMobile;
         this.name = name;
         this.address = address;
         this.phone = phone;
@@ -113,6 +127,9 @@ public class FirmSettings extends AuditedEntity {
         s.put("address", address);
         s.put("phone", phone);
         s.put("registrationNo", registrationNo);
+        s.put("proprietorName", proprietorName);
+        s.put("proprietorNameMr", proprietorNameMr);
+        s.put("proprietorMobile", proprietorMobile);
         s.put("logoFileId", logoFileId);
         s.put("stampFileId", stampFileId);
         s.put("signatureFileId", signatureFileId);
@@ -186,5 +203,17 @@ public class FirmSettings extends AuditedEntity {
 
     public LocalTime getMorningAlertTime() {
         return morningAlertTime;
+    }
+
+    public String getProprietorName() {
+        return proprietorName;
+    }
+
+    public String getProprietorNameMr() {
+        return proprietorNameMr;
+    }
+
+    public String getProprietorMobile() {
+        return proprietorMobile;
     }
 }

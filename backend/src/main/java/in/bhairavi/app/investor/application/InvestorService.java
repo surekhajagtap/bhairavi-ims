@@ -170,6 +170,14 @@ public class InvestorService implements InvestorFacade {
 
     @Override
     @Transactional(readOnly = true)
+    public Optional<in.bhairavi.app.investor.InvestorNoteDetails> noteDetails(UUID investorId) {
+        return repository.findById(investorId).filter(i -> i.getDeletedAt() == null)
+                .map(i -> new in.bhairavi.app.investor.InvestorNoteDetails(i.getNameEn(), i.getNameMr(), i.getAddress(),
+                        i.getAadhaar() == null ? null : in.bhairavi.app.shared.pii.PiiKind.AADHAAR.mask(i.getAadhaar())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Optional<InvestorRef> findVisible(AuthUser user, UUID investorId) {
         if (user.scopeOf(VIEW).isEmpty()) {
             return Optional.empty();

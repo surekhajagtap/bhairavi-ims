@@ -86,14 +86,31 @@ public class FileService implements FilesFacade {
             throw ApiException.badRequest(FILE_LINK_INCOMPLETE,
                     "Entity type and document type must be upper-case codes, e.g. INVESTOR and PAN_CARD.");
         }
-        byte[] content = bytes(file);
+        return store(bytes(file), file.getOriginalFilename(), entityType, entityId, docType, linked);
+    }
+
+    @Override
+    @Transactional
+    public FileInfo storeFor(byte[] content, String fileName, String entityType, UUID entityId, String docType) {
+        if (content == null || content.length == 0) {
+            throw ApiException.badRequest(FILE_EMPTY, "The file is empty.");
+        }
+        if (content.length > props.maxSize().toBytes()) {
+            throw new ApiException(HttpStatus.CONTENT_TOO_LARGE, FILE_TOO_LARGE,
+                    "Files can be at most " + props.maxSize().toMegabytes() + " MB.");
+        }
+        return store(content, fileName, entityType, entityId, docType, true);
+    }
+
+    private FileInfo store(byte[] content, String originalName, String entityType, UUID entityId, String docType,
+            boolean linked) {
         FileType type = FileType.detect(Arrays.copyOf(content, Math.min(content.length, 16)))
                 .orElseThrow(() -> ApiException.badRequest(FILE_TYPE_NOT_ALLOWED, "Only PDF, JPG and PNG files are allowed."));
 
         int docVersion = linked ? repository.maxDocVersion(entityType, entityId, docType) + 1 : 1;
         String key = "files/" + KEY_PREFIX.format(clock.instant()) + "/" + UuidV7.next();
-        StoredFile stored = new StoredFile(key, cleanName(file.getOriginalFilename()), type.mime(), content.length,
-                entityType, entityId, docType, docVersion);
+        StoredFile stored = new StoredFile(key, cleanName(originalName), type.mime(), content.length,
+                entityType, entityId, docType, docVersion, sha256(content));
         repository.saveAndFlush(stored); // DB first: a unique-index clash fails before bytes are written
         storage.put(key, content, type.mime());
         log.info("Stored file {} ({} bytes, {})", stored.getId(), content.length, type.mime());
@@ -126,6 +143,12 @@ public class FileService implements FilesFacade {
     @Transactional(readOnly = true)
     public Optional<FileInfo> find(UUID fileId) {
         return repository.findActive(fileId).map(FileService::toInfo);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<byte[]> content(UUID fileId) {
+        return repository.findActive(fileId).map(f -> storage.get(f.getStorageKey()));
     }
 
     @Override
@@ -167,6 +190,14 @@ public class FileService implements FilesFacade {
 
     private static FileInfo toInfo(StoredFile f) {
         return new FileInfo(f.getId(), f.getFileName(), f.getMime(), f.getSize(), f.getEntityType(), f.getEntityId(),
-                f.getDocType(), f.getDocVersion(), f.getCreatedAt());
+                f.getDocType(), f.getDocVersion(), f.getCreatedAt(), f.getSha256());
+    }
+
+    private static String sha256(byte[] content) {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(content));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

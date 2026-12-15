@@ -6,12 +6,30 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "platforms": ["android"],
+    "platforms": [
+      "android"
+    ],
     "android": {
       "package": "in.bhairavi.app",
       "softwareKeyboardLayoutMode": "pan"
     },
-    "plugins": ["expo-router", "expo-secure-store"],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Bhairavi Staff uses your location only when you check in or check out at the office."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Bhairavi Staff uses the camera to take a photo when you finish a to-do.",
+          "photosPermission": false
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true
     }

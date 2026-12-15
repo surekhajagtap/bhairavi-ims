@@ -32,7 +32,8 @@ public class SettingsService implements SettingsFacade {
     public static final String HOLIDAY_NOT_FOUND = "HOLIDAY_NOT_FOUND";
 
     public record FirmUpdate(String name, String address, String phone, String registrationNo, UUID logoFileId,
-            UUID stampFileId, UUID signatureFileId) {
+            UUID stampFileId, UUID signatureFileId, String proprietorName, String proprietorNameMr,
+            String proprietorMobile) {
     }
 
     public record OfficeUpdate(BigDecimal officeLat, BigDecimal officeLng, int radiusM, LocalTime officeStart,
@@ -65,7 +66,8 @@ public class SettingsService implements SettingsFacade {
     public FirmProfile firm() {
         FirmSettings s = row();
         return new FirmProfile(s.getName(), s.getAddress(), s.getPhone(), s.getRegistrationNo(), s.getLogoFileId(),
-                s.getStampFileId(), s.getSignatureFileId());
+                s.getStampFileId(), s.getSignatureFileId(), s.getProprietorName(), s.getProprietorNameMr(),
+                s.getProprietorMobile());
     }
 
     @Override
@@ -82,7 +84,8 @@ public class SettingsService implements SettingsFacade {
         requireImage(u.stampFileId(), "Stamp");
         requireImage(u.signatureFileId(), "Signature");
         row().updateFirm(u.name().trim(), trim(u.address()), trim(u.phone()), trim(u.registrationNo()),
-                u.logoFileId(), u.stampFileId(), u.signatureFileId());
+                u.logoFileId(), u.stampFileId(), u.signatureFileId(), trim(u.proprietorName()), trim(u.proprietorNameMr()),
+                trim(u.proprietorMobile()));
         return firm();
     }
 

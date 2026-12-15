@@ -62,9 +62,16 @@ public class InvestmentService {
     private final NotificationFacade alerts;
     private final Clock clock;
 
+    /** Inside this module: an investment became active (the note copy is saved after the commit). */
+    record Activated(UUID investmentId) {
+    }
+
+    private final org.springframework.context.ApplicationEventPublisher events;
+
     InvestmentService(InvestmentRepository repository, InvestorFacade investors, IdentityFacade identity,
             NumberingService numbering, AuditFacade audit, ChequeFacade cheques, PayoutFacade payouts,
-            NotificationFacade alerts, Clock clock) {
+            NotificationFacade alerts, Clock clock, org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
         this.payouts = payouts;
         this.alerts = alerts;
         this.cheques = cheques;
@@ -133,6 +140,7 @@ public class InvestmentService {
         investment.activate(refNo, actor.userId(), clock.instant());
         repository.flush();
         createPayouts(investment); // PAY-01: same transaction as the Ref. No. and the security cheque
+        events.publishEvent(new Activated(investment.getId()));
         if (approval) {
             audit.record("APPROVE", ENTITY_TYPE, investment.getId(), null, Map.of("refNo", refNo));
             notifyCreator(investment, actor, NotificationEvent.INVESTMENT_APPROVED,

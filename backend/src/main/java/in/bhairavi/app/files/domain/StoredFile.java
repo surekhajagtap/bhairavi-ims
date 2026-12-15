@@ -45,11 +45,16 @@ public class StoredFile extends AuditedEntity {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
+    /** SHA-256 of the bytes (hex), to prove later that a stored copy is unchanged. */
+    @Column(name = "sha256", updatable = false)
+    private String sha256;
+
     protected StoredFile() {
     }
 
     public StoredFile(String storageKey, String fileName, String mime, long size, String entityType, UUID entityId,
-            String docType, int docVersion) {
+            String docType, int docVersion, String sha256) {
+        this.sha256 = sha256;
         this.storageKey = storageKey;
         this.fileName = fileName;
         this.mime = mime;
@@ -58,6 +63,10 @@ public class StoredFile extends AuditedEntity {
         this.entityId = entityId;
         this.docType = docType;
         this.docVersion = docVersion;
+    }
+
+    public String getSha256() {
+        return sha256;
     }
 
     public void markDeleted(Instant at) {
@@ -79,6 +88,7 @@ public class StoredFile extends AuditedEntity {
         s.put("entityId", entityId);
         s.put("docType", docType);
         s.put("docVersion", docVersion);
+        s.put("sha256", sha256);
         s.put("deletedAt", deletedAt);
         return s;
     }

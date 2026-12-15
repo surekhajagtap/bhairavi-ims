@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
-import { Providers } from '../src/app/Providers';
+import { Providers } from '../src/providers/Providers';
 import { StartupScreen } from '../src/features/auth/AuthGate';
 import { useAuth } from '../src/features/auth/AuthProvider';
 

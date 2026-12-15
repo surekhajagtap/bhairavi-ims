@@ -5,6 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, unwrap } from '../../api/client';
 import { Button, colors } from '../../components/ui';
 import { useAuth } from '../auth/AuthProvider';
+import { CheckInCard } from '../attendance/CheckInCard';
+import { TodayWork } from '../tasks/TodayWork';
 
 const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: 'Super Admin',
@@ -18,9 +20,11 @@ const INR = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' 
 /** "2026-12-01" → "01/12/2026" without time-zone shifts. */
 const date = (iso?: string) => (iso ? iso.split('-').reverse().join('/') : '—');
 
-/** Home (EMP-02): who is logged in, joining date and monthly salary. Attendance and today's work arrive next. */
+/** Home: check in / out (ATT-02..05), today's work (to-dos), and own details with salary (EMP-02). */
 export function HomeScreen() {
   const { me, logout } = useAuth();
+  const canSeeTasks = (me?.permissions ?? []).some((p) => p.code === 'TASK:VIEW');
+  const canCheckIn = (me?.permissions ?? []).some((p) => p.code === 'ATTENDANCE:MARK');
   const mine = useQuery({
     queryKey: ['me', 'employee'],
     queryFn: () => unwrap(api.GET('/api/v1/me/employee')),
@@ -31,6 +35,7 @@ export function HomeScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Welcome, {me?.name}</Text>
         <Text style={styles.role}>{ROLE_LABELS[me?.role ?? ''] ?? me?.role}</Text>
+        {canCheckIn ? <CheckInCard /> : null}
         <View style={styles.card}>
           <Text style={styles.row}>Mobile: {me?.mobile}</Text>
           <Text style={styles.row}>Email: {me?.email}</Text>
@@ -43,9 +48,7 @@ export function HomeScreen() {
             </>
           )}
         </View>
-        <View style={styles.card}>
-          <Text style={styles.muted}>Attendance check-in, today&apos;s work and alerts will appear here soon.</Text>
-        </View>
+        {canSeeTasks ? <TodayWork /> : null}
         <Button title="Log out" onPress={() => void logout()} />
       </ScrollView>
     </SafeAreaView>

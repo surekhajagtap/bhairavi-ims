@@ -95,8 +95,8 @@ export async function uploadFile(
   return unwrap(Promise.resolve({ data: res.ok ? await res.json() : undefined, error: res.ok ? undefined : await res.json().catch(() => ({})), response: res }));
 }
 
-/** Downloads a file from the API with the access token (e.g. the Excel cheque register) and saves it. */
-export async function downloadFile(path: string, fallbackName: string): Promise<void> {
+/** Fetches a file from the API with the access token; returns its bytes and the server's file name. */
+export async function fetchFile(path: string, fallbackName: string): Promise<{ blob: Blob; name: string }> {
   const send = () =>
     fetch(path, { credentials: 'include', headers: { Authorization: `Bearer ${session.getAccessToken() ?? ''}` } });
   let res = await send();
@@ -107,7 +107,13 @@ export async function downloadFile(path: string, fallbackName: string): Promise<
     await unwrap(Promise.resolve({ data: undefined, error: await res.json().catch(() => ({})), response: res }));
   }
   const name = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? fallbackName;
-  const url = URL.createObjectURL(await res.blob());
+  return { blob: await res.blob(), name };
+}
+
+/** Downloads a file from the API with the access token (e.g. the Excel cheque register) and saves it. */
+export async function downloadFile(path: string, fallbackName: string): Promise<void> {
+  const { blob, name } = await fetchFile(path, fallbackName);
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = name;

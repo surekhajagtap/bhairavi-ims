@@ -101,6 +101,20 @@ class ReminderTest extends IntegrationTest {
         payoutReminders.morning(LocalDate.of(2027, 1, 4)); // the job runs again: nothing new
         assertThat(alerts(staff.id, "PAYOUT_DUE")).hasSize(1);
         assertThat(alerts(admin.id, "PAYOUT_DUE")).hasSize(1);
+
+        // TASK-08: one automatic to-do for the creator, due at closing time on 6 Jan; closed when marked paid.
+        List<Map<String, Object>> todos = jdbc.queryForList("select id, title, details, status, assigner_id from task "
+                + "where assignee_id = ? and auto_key like 'PAYOUT:%'", staff.id);
+        assertThat(todos).hasSize(1);
+        assertThat((String) todos.get(0).get("title")).startsWith("Pay Reminder Investor").endsWith("₹20,000.00");
+        assertThat((String) todos.get(0).get("details")).startsWith("Pay by PhonePe. Note No. MOIN")
+                .contains("Due on Wednesday, 6 Jan 2027");
+        assertThat(todos.get(0).get("assigner_id")).isNull();
+        String payout = getJson("/api/v1/payouts?investmentId=" + inv, owner).get("content").get(0).get("id").asString();
+        send(post("/api/v1/payouts/" + payout + "/paid"), owner, Map.of("paidOn", LocalDate.now().minusDays(1).toString(),
+                "mode", "PHONEPE", "ref", "T123")).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select status from task where id = ?", String.class, todos.get(0).get("id")))
+                .isEqualTo("CLOSED");
     }
 
     @Test
@@ -191,6 +205,10 @@ class ReminderTest extends IntegrationTest {
         assertThat(b).hasSize(1);
         assertThat((String) b.get(0).get("title")).startsWith("Birthday today: Reminder Investor");
         assertThat(b.get(0).get("deep_link")).isEqualTo("/investors/" + ramesh);
+
+        assertThat(jdbc.queryForList("select title from task where assignee_id = ? and entity_id = ?::uuid",
+                String.class, staff.id, ramesh)).singleElement()
+                .satisfies(t -> assertThat(t).startsWith("Call and wish Reminder Investor").endsWith("– birthday today"));
 
         investorReminders.morning(LocalDate.of(2027, 5, 20));
         assertThat(alerts(staff.id, "ANNIVERSARY")).singleElement()

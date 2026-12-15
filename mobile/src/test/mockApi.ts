@@ -8,7 +8,12 @@ export function mockApi(routes: Record<string, Reply | Handler>) {
     const request = input instanceof Request ? input : new Request(String(input), init);
     const url = new URL(request.url);
     const text = await request.text();
-    const body = text ? JSON.parse(text) : undefined;
+    let body: unknown;
+    try {
+      body = text ? JSON.parse(text) : undefined;
+    } catch {
+      body = text; // multipart uploads
+    }
     calls.push({ method: request.method, path: url.pathname, body, auth: request.headers.get('Authorization') });
     const route = routes[`${request.method} ${url.pathname}`];
     const reply = typeof route === 'function' ? route({ body }) : route;

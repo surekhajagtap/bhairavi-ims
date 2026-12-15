@@ -115,7 +115,7 @@ public class PayoutReminders {
                 to.forEach(u -> perUser.computeIfAbsent(u, k -> new ArrayList<>()).add(p));
                 events.publishEvent(new PayoutEvents.ReminderRaised(reason + ":" + p.getId() + ":" + today, reason,
                         today, p.getId(), p.getInvestmentId(), p.getInvestorId(), p.getOwnerId(), p.getRefNo(),
-                        p.getKind().name(), p.getDueDate(), p.getAmount()));
+                        p.getKind().name(), p.getDueDate(), p.getAmount(), p.getPayMode()));
                 count++;
             }
             perUser.forEach((user, rows) -> send(today, reason, user, rows, names));

@@ -43,6 +43,11 @@ public class LocalFileStorage implements FileStorage {
     }
 
     @Override
+    public byte[] get(String key) {
+        return read(key);
+    }
+
+    @Override
     public String downloadUrl(UUID fileId, String key, String fileName, String mime, Instant expiresAt) {
         long expires = expiresAt.getEpochSecond();
         return DOWNLOAD_PATH + fileId + "?expires=" + expires + "&sig=" + sign(fileId, expires);

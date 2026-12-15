@@ -11,6 +11,9 @@ public interface ChequeFacade {
     /** A leaf with its bank account, for showing on an investment. */
     Optional<ChequeRef> find(UUID leafId);
 
+    /** Bank, branch, full firm account, number, amount and date of a leaf, for the investment note PDF only (INVT-06). */
+    Optional<SecurityChequeDetails> securityDetails(UUID leafId);
+
     /** Leaves that can be chosen as a security cheque now (AVAILABLE, in an active bank account). */
     List<ChequeRef> available();
 

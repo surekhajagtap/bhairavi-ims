@@ -29,6 +29,8 @@ const EmployeesPage = lazy(() => import('../features/employees/EmployeesPage').t
 const EmployeeDetailPage = lazy(() =>
   import('../features/employees/EmployeeDetailPage').then((m) => ({ default: m.EmployeeDetailPage })),
 );
+const TasksPage = lazy(() => import('../features/tasks/TasksPage').then((m) => ({ default: m.TasksPage })));
+const TaskDetailPage = lazy(() => import('../features/tasks/TaskDetailPage').then((m) => ({ default: m.TaskDetailPage })));
 const PayoutsPage = lazy(() => import('../features/payouts/PayoutsPage').then((m) => ({ default: m.PayoutsPage })));
 const AlertsPage = lazy(() => import('../features/alerts/AlertsPage').then((m) => ({ default: m.AlertsPage })));
 const AuditLogPage = lazy(() => import('../features/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage })));
@@ -65,7 +67,8 @@ export const routes: RouteObject[] = [
       { path: 'payouts', element: guarded('payouts', <PayoutsPage />) },
       { path: 'alerts', element: <AlertsPage /> },
       { path: 'cheques', element: guarded('cheques', <ChequesPage />) },
-      soon('tasks', 'To-dos', 'week 3'),
+      { path: 'tasks', element: guarded('tasks', <TasksPage />) },
+      { path: 'tasks/:id', element: guarded('tasks', <TaskDetailPage />) },
       soon('attendance', 'Attendance', 'week 4'),
       { path: 'employees', element: guarded('employees', <EmployeesPage />) },
       { path: 'employees/:id', element: guarded('employees', <EmployeeDetailPage />) },

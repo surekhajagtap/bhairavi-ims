@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { session as memorySession } from '../../api/session';
-import { Providers } from '../../app/Providers';
+import { Providers } from '../../providers/Providers';
 import { employee, mockApi, secureStore, session } from '../../test/mockApi';
 import { HomeScreen } from '../home/HomeScreen';
 import { StartupScreen } from './AuthGate';

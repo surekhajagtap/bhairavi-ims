@@ -59,6 +59,48 @@
         }
       }
     },
+    "/api/v1/task-types/{id}": {
+      "put": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "Change a to-do type (Super Admin)",
+        "operationId": "changeType",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TypeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/settings/office": {
       "get": {
         "tags": [
@@ -267,6 +309,55 @@
         }
       }
     },
+    "/api/v1/note-templates/{key}/{language}": {
+      "put": {
+        "tags": [
+          "Investment note wording"
+        ],
+        "summary": "Change one wording (Super Admin); old and new text go to the activity log",
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Template"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/web-push/subscribe": {
       "post": {
         "tags": [
@@ -405,6 +496,416 @@
         }
       }
     },
+    "/api/v1/tasks": {
+      "get": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "To-do board: TODAY (mine, late ones included), LATER, LATE, GIVEN (by me), FINISHED, ALL",
+        "operationId": "list_1",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "TODAY",
+              "enum": [
+                "TODAY",
+                "LATER",
+                "LATE",
+                "GIVEN",
+                "FINISHED",
+                "ALL"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index (0..N)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "dueAt,ASC"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseTaskResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "Give a to-do to one or many people (TASK-01, 02); one copy per person",
+        "operationId": "create_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaskResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/start": {
+      "post": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "Start working on it",
+        "operationId": "start",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/reopen": {
+      "post": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "The person who gave it sends it back with a reason; time starts again",
+        "operationId": "reopen",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/files": {
+      "post": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "Add a photo (kind=PHOTO) or another file (kind=FILE): PDF, JPG or PNG up to 5 MB",
+        "operationId": "upload",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "PHOTO"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/done": {
+      "post": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "Done, with an optional remark (TASK-03)",
+        "operationId": "done",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemarkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/cant-do": {
+      "post": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "Can't do, with the reason (TASK-03)",
+        "operationId": "cantDo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/accept": {
+      "post": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "The person who gave it accepts the work: closed",
+        "operationId": "accept",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/task-types": {
+      "get": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "To-do types with their usual time (TASK-05)",
+        "operationId": "listTypes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TypeResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "Add a to-do type (Super Admin)",
+        "operationId": "addType",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TypeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/payouts/{id}/paid": {
       "post": {
         "tags": [
@@ -483,7 +984,7 @@
           "Investors"
         ],
         "summary": "Investors in my scope, newest first; q searches name, customer no. and mobile",
-        "operationId": "list_1",
+        "operationId": "list_2",
         "parameters": [
           {
             "name": "q",
@@ -520,7 +1021,7 @@
           "Investors"
         ],
         "summary": "Create an investor (INVR-01); response lists possible duplicates (INVR-02)",
-        "operationId": "create_1",
+        "operationId": "create_2",
         "requestBody": {
           "content": {
             "application/json": {
@@ -584,7 +1085,7 @@
           "Investors"
         ],
         "summary": "Upload a document (PDF/JPG/PNG, max 5 MB) as the next version of its type (INVR-03)",
-        "operationId": "upload",
+        "operationId": "upload_1",
         "parameters": [
           {
             "name": "id",
@@ -642,7 +1143,7 @@
           "Investments"
         ],
         "summary": "Investments in my scope, newest first; filter by status or investor",
-        "operationId": "list_2",
+        "operationId": "list_3",
         "parameters": [
           {
             "name": "status",
@@ -725,7 +1226,7 @@
           "Investments"
         ],
         "summary": "Create an investment as a draft (INVT-01)",
-        "operationId": "create_2",
+        "operationId": "create_3",
         "requestBody": {
           "content": {
             "application/json": {
@@ -817,6 +1318,51 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/InvestmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/{id}/notes/remake": {
+      "post": {
+        "tags": [
+          "Investments"
+        ],
+        "summary": "Correction after approval: make a new version of the note with a reason; old copies are kept",
+        "operationId": "remakeNote",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemakeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedNote"
+                  }
                 }
               }
             }
@@ -956,7 +1502,7 @@
           "Files"
         ],
         "summary": "Upload a PDF, JPG or PNG (max 5 MB); returns the file id",
-        "operationId": "upload_1",
+        "operationId": "upload_2",
         "parameters": [
           {
             "name": "entityType",
@@ -1022,7 +1568,7 @@
           "Employees"
         ],
         "summary": "Employees (everyone except the Super Admin); salary only with EMPLOYEE:SALARY_VIEW (EMP-03)",
-        "operationId": "list_3",
+        "operationId": "list_4",
         "responses": {
           "200": {
             "description": "OK",
@@ -1044,7 +1590,7 @@
           "Employees"
         ],
         "summary": "Create an employee: login with the role's default rights + profile (EMP-01)",
-        "operationId": "create_3",
+        "operationId": "create_4",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1107,7 +1653,7 @@
           "Employees"
         ],
         "summary": "Upload a document (AADHAAR, PAN, PHOTO, OTHER); a PHOTO becomes the profile photo",
-        "operationId": "upload_2",
+        "operationId": "upload_3",
         "parameters": [
           {
             "name": "id",
@@ -1560,6 +2106,68 @@
         }
       }
     },
+    "/api/v1/attendance/check-out": {
+      "post": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Check out with location; hours worked (ATT-05)",
+        "operationId": "checkOut",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/attendance/check-in": {
+      "post": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Check in with GPS (ATT-02..04): inside the office circle, or outside with an outside-office to-do",
+        "operationId": "checkIn",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users/{id}": {
       "get": {
         "tags": [
@@ -1595,7 +2203,7 @@
         "tags": [
           "Users"
         ],
-        "operationId": "update",
+        "operationId": "update_1",
         "parameters": [
           {
             "name": "id",
@@ -1624,6 +2232,57 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/checklist/{itemId}": {
+      "patch": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "Tick or untick a checklist line",
+        "operationId": "tick",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TickRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
                 }
               }
             }
@@ -1667,7 +2326,7 @@
           "Investors"
         ],
         "summary": "Update an investor (all fields; omit aadhaar/pan/bankAccount to keep them)",
-        "operationId": "update_1",
+        "operationId": "update_2",
         "parameters": [
           {
             "name": "id",
@@ -1738,7 +2397,7 @@
           "Investments"
         ],
         "summary": "Change a draft's terms",
-        "operationId": "update_2",
+        "operationId": "update_3",
         "parameters": [
           {
             "name": "id",
@@ -1850,7 +2509,7 @@
         "tags": [
           "Employees"
         ],
-        "operationId": "update_3",
+        "operationId": "update_4",
         "parameters": [
           {
             "name": "id",
@@ -1949,6 +2608,62 @@
         }
       }
     },
+    "/api/v1/tasks/{id}": {
+      "get": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "One to-do with its checklist and files",
+        "operationId": "get_4",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/people": {
+      "get": {
+        "tags": [
+          "To-dos"
+        ],
+        "summary": "People I may give to-dos to (myself included)",
+        "operationId": "people",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Person"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/permissions/catalog": {
       "get": {
         "tags": [
@@ -1995,7 +2710,7 @@
           "Payouts"
         ],
         "summary": "Payouts in my scope by due date: today, this week, this month, overdue or all (PAY-03)",
-        "operationId": "list_4",
+        "operationId": "list_5",
         "parameters": [
           {
             "name": "due",
@@ -2090,7 +2805,7 @@
           "Alerts"
         ],
         "summary": "My alerts, newest first, with the unread count (NTF-01 bell)",
-        "operationId": "list_5",
+        "operationId": "list_6",
         "parameters": [
           {
             "name": "unreadOnly",
@@ -2140,6 +2855,30 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/Unread"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/note-templates": {
+      "get": {
+        "tags": [
+          "Investment note wording"
+        ],
+        "summary": "The note wording with its {{placeholders}} (INVT-06)",
+        "operationId": "list_7",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Template"
+                  }
                 }
               }
             }
@@ -2233,6 +2972,96 @@
                   "items": {
                     "$ref": "#/components/schemas/DuplicateDto"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/{id}/notes": {
+      "get": {
+        "tags": [
+          "Investments"
+        ],
+        "summary": "Saved copies of the note (version, date, SHA-256)",
+        "operationId": "notes",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedNote"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investments/{id}/note.pdf": {
+      "get": {
+        "tags": [
+          "Investments"
+        ],
+        "summary": "Investment note PDF for print, download and share (INVT-06, 07); digits ENGLISH or MARATHI",
+        "operationId": "note",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "digits",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "ENGLISH",
+              "enum": [
+                "ENGLISH",
+                "MARATHI"
+              ]
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
                 }
               }
             }
@@ -2527,6 +3356,113 @@
         }
       }
     },
+    "/api/v1/attendance": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Everyone I may see on a date, or one person's month (scope OWN / TEAM / ALL)",
+        "operationId": "list_8",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttendanceResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/attendance/today": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Today for the app: office set?, must I check in?, my record",
+        "operationId": "today",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/attendance/me": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "My month (ATT-07), month as yyyy-MM",
+        "operationId": "mine",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttendanceResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/investors/{id}/documents/{fileId}": {
       "delete": {
         "tags": [
@@ -2711,6 +3647,48 @@
           }
         }
       },
+      "TypeRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 0
+          },
+          "usualHours": {
+            "type": "number",
+            "format": "double",
+            "exclusiveMinimum": 0,
+            "maximum": 2000
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "usualHours"
+        ]
+      },
+      "TypeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "defaultTatMin": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
       "OfficeRequest": {
         "type": "object",
         "properties": {
@@ -2871,6 +3849,21 @@
           "signatureFileId": {
             "type": "string",
             "format": "uuid"
+          },
+          "proprietorName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "proprietorNameMr": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "proprietorMobile": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 0
           }
         },
         "required": [
@@ -2903,6 +3896,15 @@
           "signatureFileId": {
             "type": "string",
             "format": "uuid"
+          },
+          "proprietorName": {
+            "type": "string"
+          },
+          "proprietorNameMr": {
+            "type": "string"
+          },
+          "proprietorMobile": {
+            "type": "string"
           }
         }
       },
@@ -2934,6 +3936,8 @@
               "MATURITY_DUE",
               "BIRTHDAY",
               "ANNIVERSARY",
+              "TASK_ASSIGNED",
+              "TASK_UPDATED",
               "TASK_AMBER",
               "TASK_BREACHED",
               "CHEQUE_BOOK_LOW"
@@ -2961,6 +3965,8 @@
               "MATURITY_DUE",
               "BIRTHDAY",
               "ANNIVERSARY",
+              "TASK_ASSIGNED",
+              "TASK_UPDATED",
               "TASK_AMBER",
               "TASK_BREACHED",
               "CHEQUE_BOOK_LOW"
@@ -3006,6 +4012,8 @@
               "MATURITY_DUE",
               "BIRTHDAY",
               "ANNIVERSARY",
+              "TASK_ASSIGNED",
+              "TASK_UPDATED",
               "TASK_AMBER",
               "TASK_BREACHED",
               "CHEQUE_BOOK_LOW"
@@ -3028,6 +4036,40 @@
           "channels",
           "event"
         ]
+      },
+      "WordingRequest": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "Template": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "WebPushKeys": {
         "type": "object",
@@ -3139,6 +4181,266 @@
           "updated": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "CreateRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "details": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 0
+          },
+          "typeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigneeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 50,
+            "minItems": 0
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "HIGH"
+            ]
+          },
+          "tatHours": {
+            "type": "number",
+            "format": "double",
+            "exclusiveMinimum": 0,
+            "maximum": 2000
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "outsideOffice": {
+            "type": "boolean"
+          },
+          "checklist": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 0
+            },
+            "maxItems": 30,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "ChecklistLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FileInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docType": {
+            "type": "string"
+          },
+          "docVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      },
+      "Person": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "TaskResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "groupId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/TypeResponse"
+          },
+          "assignee": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "assigner": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "HIGH"
+            ]
+          },
+          "outsideOffice": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "TODO",
+              "IN_PROGRESS",
+              "DONE",
+              "CANT_DO",
+              "CLOSED"
+            ]
+          },
+          "slaState": {
+            "type": "string",
+            "enum": [
+              "GREEN",
+              "AMBER",
+              "RED"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tatMin": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "doneAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "doneRemark": {
+            "type": "string"
+          },
+          "cantDoReason": {
+            "type": "string"
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reopenCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automatic": {
+            "type": "boolean"
+          },
+          "link": {
+            "type": "string"
+          },
+          "canWork": {
+            "type": "boolean"
+          },
+          "canCheck": {
+            "type": "boolean"
+          },
+          "checklist": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChecklistLine"
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileInfo"
+            }
+          }
+        }
+      },
+      "ReasonRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        }
+      },
+      "RemarkRequest": {
+        "type": "object",
+        "properties": {
+          "remark": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
           }
         }
       },
@@ -3492,43 +4794,6 @@
             "items": {
               "$ref": "#/components/schemas/DuplicateDto"
             }
-          }
-        }
-      },
-      "FileInfo": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "fileName": {
-            "type": "string"
-          },
-          "mime": {
-            "type": "string"
-          },
-          "size": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "entityType": {
-            "type": "string"
-          },
-          "entityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "docType": {
-            "type": "string"
-          },
-          "docVersion": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },
@@ -3937,13 +5202,40 @@
           }
         }
       },
-      "ReasonRequest": {
+      "RemakeRequest": {
         "type": "object",
         "properties": {
           "reason": {
             "type": "string",
             "maxLength": 1000,
             "minLength": 0
+          }
+        }
+      },
+      "SavedNote": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "digits": {
+            "type": "string",
+            "enum": [
+              "ENGLISH",
+              "MARATHI"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sha256": {
+            "type": "string"
           }
         }
       },
@@ -4582,6 +5874,104 @@
           "password"
         ]
       },
+      "CheckRequest": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "maximum": 90,
+            "minimum": -90
+          },
+          "lng": {
+            "type": "number",
+            "maximum": 180,
+            "minimum": -180
+          },
+          "accuracyM": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0
+          },
+          "mocked": {
+            "type": "boolean"
+          },
+          "lateReason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ]
+      },
+      "AttendanceResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "workDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PRESENT",
+              "LATE",
+              "OUT_ON_DUTY",
+              "ABSENT"
+            ]
+          },
+          "inAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "inDistanceM": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minutesLate": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lateReason": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "outAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "outDistanceM": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workedMin": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "flagReason": {
+            "type": "string"
+          }
+        }
+      },
       "UpdateUserRequest": {
         "type": "object",
         "properties": {
@@ -4610,6 +6000,14 @@
           "mobile",
           "name"
         ]
+      },
+      "TickRequest": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "boolean"
+          }
+        }
       },
       "UpdateInvestmentRequest": {
         "type": "object",
@@ -4741,6 +6139,33 @@
         "properties": {
           "publicKey": {
             "type": "string"
+          }
+        }
+      },
+      "PageResponseTaskResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -5157,6 +6582,31 @@
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "TodayResponse": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "officeSet": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "workingDay": {
+            "type": "boolean"
+          },
+          "radiusM": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "record": {
+            "$ref": "#/components/schemas/AttendanceResponse"
           }
         }
       }

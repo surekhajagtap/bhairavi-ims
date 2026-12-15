@@ -16,11 +16,11 @@ public final class PayoutEvents {
     public enum Reason { DUE_SOON, OVERDUE, MATURITY_SOON, MATURITY_TODAY }
 
     /**
-     * A reminder for one payout on one business date. {@code key} is unique per (reason, payout, date), so a listener
+     * A reminder for one payout on one business date. {@code payMode}: how the investor is paid (PHONEPE, UPI, …). {@code key} is unique per (reason, payout, date), so a listener
      * can ignore a repeat.
      */
     public record ReminderRaised(String key, Reason reason, LocalDate onDate, UUID payoutId, UUID investmentId,
-            UUID investorId, UUID ownerId, String refNo, String kind, LocalDate dueDate, long amount) {
+            UUID investorId, UUID ownerId, String refNo, String kind, LocalDate dueDate, long amount, String payMode) {
     }
 
     /** A payout was marked paid. */
