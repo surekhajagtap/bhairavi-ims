@@ -1,0 +1,13 @@
+# Web app + HTTPS front door (TRD section 8): build the React app, serve it with Caddy, proxy /api to the API.
+# Built from the repo root:  docker build -f infra/Dockerfile.web -t bhairavi-web .
+FROM node:22-alpine AS build
+WORKDIR /src
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages packages
+COPY web web
+RUN pnpm install --frozen-lockfile --filter web... && pnpm --filter web build
+
+FROM caddy:2-alpine
+COPY infra/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /src/web/dist /srv

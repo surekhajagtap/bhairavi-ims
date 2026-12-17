@@ -62,6 +62,24 @@ class SettingsController {
                 r.proprietorNameMr(), r.proprietorMobile()));
     }
 
+    record TrackingRequest(boolean enabled, @jakarta.validation.constraints.NotBlank String mode,
+            @jakarta.validation.constraints.Min(5) @jakarta.validation.constraints.Max(120) int intervalMin,
+            @jakarta.validation.constraints.Min(7) @jakarta.validation.constraints.Max(400) int retentionDays) {
+    }
+
+    @Operation(summary = "Location tracking of staff phones: on / off, when (WORK_HOURS or ALWAYS), how often, how long kept")
+    @GetMapping("/settings/tracking")
+    @PreAuthorize("hasAuthority('SETTINGS:VIEW')")
+    in.bhairavi.app.settings.TrackingSettings tracking() {
+        return settings.tracking();
+    }
+
+    @PutMapping("/settings/tracking")
+    @PreAuthorize("hasAuthority('SETTINGS:EDIT')")
+    in.bhairavi.app.settings.TrackingSettings updateTracking(@Valid @RequestBody TrackingRequest r) {
+        return settings.updateTracking(r.enabled(), r.mode(), r.intervalMin(), r.retentionDays());
+    }
+
     @GetMapping("/settings/office")
     @PreAuthorize("hasAuthority('SETTINGS:VIEW')")
     OfficeSettings office() {

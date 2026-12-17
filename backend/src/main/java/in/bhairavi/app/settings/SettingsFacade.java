@@ -10,6 +10,8 @@ public interface SettingsFacade {
 
     OfficeSettings office();
 
+    TrackingSettings tracking();
+
     boolean isHoliday(LocalDate date);
 
     /** Holiday dates from {@code from} to {@code to}, both inclusive. */

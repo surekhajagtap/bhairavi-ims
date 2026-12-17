@@ -17,7 +17,8 @@ public enum NotificationEvent {
     TASK_UPDATED("To-do finished, not possible or sent back", false),
     TASK_AMBER("To-do time almost over", false),
     TASK_BREACHED("To-do time is over", true),
-    CHEQUE_BOOK_LOW("Cheque book running out", false);
+    CHEQUE_BOOK_LOW("Cheque book running out", false),
+    TRACKING_GAP("No location from a staff phone", false);
 
     private final String label;
     private final boolean critical;

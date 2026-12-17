@@ -13,13 +13,12 @@ const TEXT: Record<Action, { title: string; label?: string; required?: boolean; 
   reopen: { title: 'Send back', label: 'What should be done again? *', required: true, button: 'Send back', done: 'Sent back.' },
 };
 
-/** The small window for a status change: a reason when needed, a photo when marking done. */
+/** The small window for a status change: a reason when needed; Done needs no photo (owner, 16 Dec 2026). */
 export function ActionDialog({ task, action, onClose }: { task: Task; action: Action; onClose(): void }) {
   const t = TEXT[action];
   const run = useTaskAction();
   const notify = useNotify();
   const [text, setText] = useState('');
-  const [photo, setPhoto] = useState<File | null>(null);
   const [touched, setTouched] = useState(false);
   const missing = t.required && !text.trim();
 
@@ -27,7 +26,7 @@ export function ActionDialog({ task, action, onClose }: { task: Task; action: Ac
     setTouched(true);
     if (missing) return;
     run.mutate(
-      { id: task.id!, action, text: text.trim() || undefined, photo },
+      { id: task.id!, action, text: text.trim() || undefined },
       { onSuccess: () => { notify(t.done); onClose(); }, onError: (e) => notify(errorMessage(e), 'error') },
     );
   };
@@ -49,12 +48,6 @@ export function ActionDialog({ task, action, onClose }: { task: Task; action: Ac
             error={touched && !!missing}
             helperText={touched && missing ? 'Please write the reason' : ' '}
           />
-        )}
-        {action === 'done' && (
-          <Button component="label" variant="outlined" fullWidth>
-            {photo ? `Photo: ${photo.name}` : 'Add a photo (optional)'}
-            <input hidden type="file" accept="image/jpeg,image/png" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
-          </Button>
         )}
       </DialogContent>
       <DialogActions>

@@ -75,7 +75,8 @@ public class TaskService implements in.bhairavi.app.task.TaskFacade {
 
     /** A new to-do; one copy per person. Either {@code tatMin} (or the type's default) or {@code dueAt}. */
     public record NewTask(String title, String details, UUID typeId, List<UUID> assigneeIds, TaskPriority priority,
-            Integer tatMin, Instant dueAt, boolean outsideOffice, List<String> checklist) {
+            Integer tatMin, Instant dueAt, boolean outsideOffice, List<String> checklist, String placeText,
+            java.math.BigDecimal placeLat, java.math.BigDecimal placeLng) {
     }
 
     private final TaskRepository tasks;
@@ -136,6 +137,9 @@ public class TaskService implements in.bhairavi.app.task.TaskFacade {
         for (UUID p : people) {
             Task t = tasks.save(new Task(group, n.title().strip(), blankToNull(n.details()), type == null ? null : type.getId(),
                     p, actor.userId(), n.priority(), n.outsideOffice(), null, null, null, timing));
+            if (n.outsideOffice()) {
+                t.place(blankToNull(n.placeText()), n.placeLat(), n.placeLng());
+            }
             int pos = 0;
             for (String line : n.checklist() == null ? List.<String>of() : n.checklist()) {
                 if (line != null && !line.isBlank()) {
@@ -411,6 +415,13 @@ public class TaskService implements in.bhairavi.app.task.TaskFacade {
         Instant endOfDay = day.plusDays(1).atStartOfDay(BusinessTime.IST).toInstant();
         return tasks.findOpenOutside(userId, endOfDay).stream().findFirst()
                 .map(t -> new in.bhairavi.app.task.TaskFacade.OutsideTask(t.getId(), t.getTitle()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<in.bhairavi.app.task.TaskFacade.Place> place(UUID taskId) {
+        return tasks.findById(taskId).map(t -> new in.bhairavi.app.task.TaskFacade.Place(t.getId(), t.getTitle(),
+                t.getPlaceText(), t.getPlaceLat(), t.getPlaceLng()));
     }
 
     public LocalDate today() {

@@ -45,10 +45,20 @@ spring:
     problemdetails:
       enabled: true
   mail:
+    # Dev: MailHog. Gmail / Google Workspace: smtp.gmail.com, 587, STARTTLS, the mailbox address and an App Password.
+    # Other providers: their SMTP host, port 587 + STARTTLS (or 465 + SSL).
     host: ${SMTP_HOST:localhost}
     port: ${SMTP_PORT:1025}
     username: ${SMTP_USERNAME:}
     password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.starttls.required: ${SMTP_STARTTLS:false}
+      mail.smtp.ssl.enable: ${SMTP_SSL:false}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 15000
+      mail.smtp.writetimeout: 15000
 
 server:
   port: ${SERVER_PORT:8080}
@@ -122,6 +132,7 @@ bhairavi:
       subject: ${VAPID_SUBJECT:}
     fcm:
       enabled: ${FCM_ENABLED:false}   # Android push; needs the Firebase project and the Android dev build
+      credentials-file: ${FCM_CREDENTIALS_FILE:}   # path on the server to the Firebase service-account JSON (not in git)
   numbering:
     # Start of a series when its year is first used (INVT-04), e.g. MOIN-2026: 28 after paper note MOIN027/2026.
     start: {}

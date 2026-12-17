@@ -52,3 +52,9 @@ backend/data/
 CLAUDE.md
 README.md
 docs/
+# Firebase server key (service account) – keep on the server only
+*firebase-adminsdk*.json
+firebase-service-account*.json
+# Playwright output
+web/test-results/
+web/playwright-report/

@@ -18,6 +18,12 @@ public interface PayoutFacade {
     int addSchedule(UUID investmentId, UUID investorId, UUID ownerId, String refNo, String payMode,
             List<ScheduleRow> rows);
 
+    /**
+     * Import of running investments: unpaid rows due on or before {@code upTo} are marked paid on their due date,
+     * with the given mode (PHONEPE, UPI, NEFT, CASH, CHEQUE) and the reference "Before the app". Returns how many.
+     */
+    int markPaidBefore(UUID investmentId, LocalDate upTo, String mode);
+
     /** Admin override (INVT-03): unpaid rows of this kind due on or after {@code from} get the new amount. */
     int changeUnpaidAmount(UUID investmentId, String kind, long amount, LocalDate from);
 }

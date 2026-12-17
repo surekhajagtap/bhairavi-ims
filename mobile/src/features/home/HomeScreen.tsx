@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { api, unwrap } from '../../api/client';
 import { Button, colors } from '../../components/ui';
 import { useAuth } from '../auth/AuthProvider';
+import { registerForPush } from '../alerts/push';
 import { CheckInCard } from '../attendance/CheckInCard';
 import { TodayWork } from '../tasks/TodayWork';
+import { TrackingCard } from '../tracking/TrackingCard';
 
 const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: 'Super Admin',
@@ -25,6 +28,10 @@ export function HomeScreen() {
   const { me, logout } = useAuth();
   const canSeeTasks = (me?.permissions ?? []).some((p) => p.code === 'TASK:VIEW');
   const canCheckIn = (me?.permissions ?? []).some((p) => p.code === 'ATTENDANCE:MARK');
+  const canGetAlerts = (me?.permissions ?? []).some((p) => p.code === 'NOTIFICATION:VIEW');
+  useEffect(() => {
+    if (canGetAlerts) void registerForPush(); // once per login; does nothing in Expo Go
+  }, [canGetAlerts, me?.id]);
   const mine = useQuery({
     queryKey: ['me', 'employee'],
     queryFn: () => unwrap(api.GET('/api/v1/me/employee')),
@@ -36,6 +43,7 @@ export function HomeScreen() {
         <Text style={styles.title}>Welcome, {me?.name}</Text>
         <Text style={styles.role}>{ROLE_LABELS[me?.role ?? ''] ?? me?.role}</Text>
         {canCheckIn ? <CheckInCard /> : null}
+        {canCheckIn ? <TrackingCard /> : null}
         <View style={styles.card}>
           <Text style={styles.row}>Mobile: {me?.mobile}</Text>
           <Text style={styles.row}>Email: {me?.email}</Text>

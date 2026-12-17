@@ -1,0 +1,87 @@
+# Production on one AWS Lightsail server (TRD section 8). Run on the server from /opt/bhairavi/app:
+#   docker compose -f infra/docker-compose.prod.yml --env-file /opt/bhairavi/.env up -d --build
+# Every secret is in /opt/bhairavi/.env (never in git). See docs/guides/deploy.md.
+name: bhairavi
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bhairavi}
+      POSTGRES_USER: ${POSTGRES_OWNER_USER:-bhairavi_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?set POSTGRES_OWNER_PASSWORD}
+      APP_DB_USER: ${APP_DB_USER:-bhairavi_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD}
+      TZ: UTC
+      PGTZ: UTC
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    # No port to the outside: only the API reaches the database.
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+    command: ["gotenberg", "--chromium-disable-javascript=true"]   # the note HTML has no scripts
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ../backend
+    image: bhairavi-api:${APP_VERSION:-latest}
+    restart: unless-stopped
+    env_file: ${ENV_FILE:-/opt/bhairavi/.env}
+    environment:
+      # prod: refuses to start without PII_ENCRYPTION_KEY and JWT_SECRET (never a random key in production)
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: postgres
+      POSTGRES_PORT: 5432
+      GOTENBERG_URL: http://gotenberg:3000
+      WEB_ORIGIN: https://${DOMAIN}
+      WEB_BASE_URL: https://${DOMAIN}
+      SECURE_COOKIES: "true"
+      FILES_STORAGE: S3
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+    volumes:
+      - /opt/bhairavi/secrets:/opt/bhairavi/secrets:ro   # Firebase key (FCM_CREDENTIALS_FILE)
+    depends_on:
+      postgres:
+        condition: service_healthy
+      gotenberg:
+        condition: service_healthy
+    mem_limit: 1600m
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.web
+    image: bhairavi-web:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN, e.g. app.bhairaviinvestors.in}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL (firm email for certificate notices)}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

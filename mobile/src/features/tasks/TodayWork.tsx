@@ -2,10 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import * as ImagePicker from 'expo-image-picker';
-
 import { api, unwrap, type Schemas } from '../../api/client';
-import { uploadPhoto } from '../../api/upload';
+import { tracker } from '../tracking/tracker';
 import { Banner, Button, colors, Field } from '../../components/ui';
 import { errorMessage } from '../../lib/errors';
 
@@ -48,29 +46,20 @@ export function TodayWork() {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['tasks'] }),
   });
-  const [doneFor, setDoneFor] = useState<string | null>(null);
-  const [photoNote, setPhotoNote] = useState<string | null>(null);
   const [reasonFor, setReasonFor] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState('');
   const rows = list.data?.content ?? [];
 
-  /** Finish with a photo from the camera (optional proof, TASK-03). */
-  const doneWithPhoto = async (id: string) => {
-    setPhotoNote(null);
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      setPhotoNote('The app needs the camera for the photo. Allow Camera in phone Settings, or finish without a photo.');
-      return;
-    }
-    const shot = await ImagePicker.launchCameraAsync({ quality: 0.6 });
-    if (shot.canceled || !shot.assets?.[0]) return;
-    try {
-      await uploadPhoto(`/api/v1/tasks/${id}/files`, shot.assets[0].uri, { kind: 'PHOTO' });
-      act.mutate({ id, action: 'done' }, { onSuccess: () => setDoneFor(null) });
-    } catch (e) {
-      setPhotoNote(errorMessage(e));
-    }
+  /** Done (TASK-03). Outside-office work also saves where the phone was (ADR-005); no photo (owner, 16 Dec 2026). */
+  const done = (t: Task) => {
+    act.mutate({ id: t.id!, action: 'done' });
+    if (t.outsideOffice) void tracker.taskPoint(t.id!, 'TASK_DONE');
+  };
+
+  const begin = (t: Task) => {
+    act.mutate({ id: t.id!, action: 'start' });
+    if (t.outsideOffice) void tracker.taskPoint(t.id!, 'TASK_START');
   };
 
   const cantDo = (id: string) => {
@@ -105,14 +94,7 @@ export function TodayWork() {
                 {t.status === 'IN_PROGRESS' ? ' · Working on it' : ''}
               </Text>
               {t.details ? <Text style={styles.details}>{t.details}</Text> : null}
-              {doneFor === t.id ? (
-                <View style={{ marginTop: 8 }}>
-                  {photoNote ? <Banner tone="error" text={photoNote} /> : null}
-                  <Button title="Take photo and finish" onPress={() => void doneWithPhoto(t.id!)} busy={act.isPending} />
-                  <Button title="Finish without photo" variant="text" onPress={() => act.mutate({ id: t.id!, action: 'done' }, { onSuccess: () => setDoneFor(null) })} />
-                  <Button title="Cancel" variant="text" onPress={() => { setDoneFor(null); setPhotoNote(null); }} />
-                </View>
-              ) : reasonFor === t.id ? (
+              {reasonFor === t.id ? (
                 <View style={{ marginTop: 8 }}>
                   <Field label="Why can't you do it?" value={reason} onChangeText={setReason} error={reasonError} multiline />
                   <Button title="Send reason" onPress={() => cantDo(t.id!)} busy={act.isPending} />
@@ -121,11 +103,11 @@ export function TodayWork() {
               ) : (
                 <View style={styles.actions}>
                   {t.status === 'TODO' ? (
-                    <Pressable accessibilityRole="button" accessibilityLabel={`Start ${t.title}`} style={styles.small} onPress={() => act.mutate({ id: t.id!, action: 'start' })}>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Start ${t.title}`} style={styles.small} onPress={() => begin(t)}>
                       <Text style={styles.smallText}>Start</Text>
                     </Pressable>
                   ) : null}
-                  <Pressable accessibilityRole="button" accessibilityLabel={`Done ${t.title}`} style={[styles.small, styles.done]} onPress={() => setDoneFor(t.id!)}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Done ${t.title}`} style={[styles.small, styles.done]} onPress={() => done(t)}>
                     <Text style={[styles.smallText, { color: '#fff' }]}>Done</Text>
                   </Pressable>
                   <Pressable accessibilityRole="button" accessibilityLabel={`Can't do ${t.title}`} style={styles.small} onPress={() => setReasonFor(t.id!)}>

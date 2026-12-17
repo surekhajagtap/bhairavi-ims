@@ -11,7 +11,8 @@
     ],
     "android": {
       "package": "in.bhairavi.app",
-      "softwareKeyboardLayoutMode": "pan"
+      "softwareKeyboardLayoutMode": "pan",
+      "googleServicesFile": "./google-services.json"
     },
     "plugins": [
       "expo-router",
@@ -19,7 +20,10 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Bhairavi Staff uses your location only when you check in or check out at the office."
+          "locationWhenInUsePermission": "Bhairavi Staff uses your location for check-in, check-out and to share your place with the office during working time.",
+          "locationAlwaysAndWhenInUsePermission": "Bhairavi Staff shares your location with the office during working time, also when the app is closed. Only the Admin and the owner can see it.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [
@@ -27,6 +31,13 @@
         {
           "cameraPermission": "Bhairavi Staff uses the camera to take a photo when you finish a to-do.",
           "photosPermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "alerts",
+          "color": "#7b1f2b"
         }
       ]
     ],

@@ -46,6 +46,16 @@ public class Task extends AuditedEntity {
     @Column(name = "outside_office", nullable = false)
     private boolean outsideOffice;
 
+    /** Where an outside-office to-do is (as typed), and its map position if given (ADR-005). */
+    @Column(name = "place_text")
+    private String placeText;
+
+    @Column(name = "place_lat")
+    private java.math.BigDecimal placeLat;
+
+    @Column(name = "place_lng")
+    private java.math.BigDecimal placeLng;
+
     @Column(name = "entity_type", updatable = false)
     private String entityType;
 
@@ -131,6 +141,24 @@ public class Task extends AuditedEntity {
         return assignerId == null || assignerId.equals(assigneeId);
     }
 
+    public void place(String text, java.math.BigDecimal lat, java.math.BigDecimal lng) {
+        this.placeText = text;
+        this.placeLat = lat;
+        this.placeLng = lng;
+    }
+
+    public String getPlaceText() {
+        return placeText;
+    }
+
+    public java.math.BigDecimal getPlaceLat() {
+        return placeLat;
+    }
+
+    public java.math.BigDecimal getPlaceLng() {
+        return placeLng;
+    }
+
     public void start() {
         this.status = TaskStatus.IN_PROGRESS;
     }
@@ -191,6 +219,7 @@ public class Task extends AuditedEntity {
         s.put("assigneeId", assigneeId);
         s.put("assignerId", assignerId);
         s.put("priority", priority);
+        s.put("placeText", placeText);
         s.put("status", status);
         s.put("slaState", slaState);
         s.put("dueAt", dueAt);

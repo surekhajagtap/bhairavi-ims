@@ -5,6 +5,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api, refreshAccessToken, unwrap, type Schemas } from '../../api/client';
 import { session } from '../../api/session';
 import { deviceId, tokenStore } from '../../api/tokenStore';
+import { stopBackground } from '../tracking/background';
+import { tracker } from '../tracking/tracker';
 
 export type Me = Schemas['MeView'];
 /** `offline`: a saved session exists but the server could not be reached; the user can retry. */
@@ -117,6 +119,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await startSession(res);
       },
       async logout() {
+        await stopBackground(); // location sharing stops on logout (ADR-005)
+        await tracker.stop(true);
         const refreshToken = await tokenStore.getRefreshToken();
         try {
           await api.POST('/api/v1/auth/logout', { body: { refreshToken: refreshToken ?? undefined } });

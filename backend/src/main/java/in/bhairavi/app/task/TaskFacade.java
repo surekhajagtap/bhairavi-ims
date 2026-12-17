@@ -12,4 +12,10 @@ public interface TaskFacade {
 
     record OutsideTask(UUID id, String title) {
     }
+
+    /** Where an outside-office to-do is: the place as typed, and its map position if given. */
+    record Place(UUID taskId, String title, String placeText, java.math.BigDecimal lat, java.math.BigDecimal lng) {
+    }
+
+    Optional<Place> place(UUID taskId);
 }

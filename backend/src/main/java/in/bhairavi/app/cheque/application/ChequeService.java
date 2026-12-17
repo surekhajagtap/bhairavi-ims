@@ -361,6 +361,37 @@ public class ChequeService implements ChequeFacade {
         });
     }
 
+    @Override
+    @Transactional
+    public int importBook(String bank, String branch, String accountNo, String ifsc, String firstNo, String lastNo) {
+        String number = PiiKind.BANK_ACCOUNT.normalise(accountNo);
+        BankAccount account = accounts.findAllActiveRecords().stream().filter(a -> a.getAccountNo().equals(number))
+                .findFirst().orElseGet(() -> createAccount(bank, branch, accountNo, ifsc));
+        return Math.toIntExact(leaves.findByBookIdOrderByChequeNo(createBook(account.getId(), firstNo, lastNo).book().getId()).size());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UUID availableLeaf(String chequeNo, String accountNo) {
+        String wanted = chequeNo == null ? "" : chequeNo.strip().replaceFirst("^0+(?=\\d)", "");
+        String number = accountNo == null || accountNo.isBlank() ? null : PiiKind.BANK_ACCOUNT.normalise(accountNo);
+        Map<UUID, ChequeBook> b = booksById();
+        Map<UUID, BankAccount> a = accountsById();
+        List<ChequeLeaf> found = leaves.findByStatusOrderByChequeNo(LeafStatus.AVAILABLE).stream()
+                .filter(l -> l.getChequeNo().replaceFirst("^0+(?=\\d)", "").equals(wanted))
+                .filter(l -> number == null || a.get(b.get(l.getBookId()).getBankAccountId()).getAccountNo().equals(number))
+                .toList();
+        if (found.isEmpty()) {
+            throw ApiException.badRequest("IMPORT_CHEQUE_NOT_FOUND", "Security cheque " + chequeNo
+                    + " is not an unused cheque in the app. Add its cheque book (sheet \"Cheque books\") first.");
+        }
+        if (found.size() > 1) {
+            throw ApiException.badRequest("IMPORT_CHEQUE_AMBIGUOUS", "Cheque number " + chequeNo
+                    + " is in more than one cheque book. Fill in \"Cheque account number\" too.");
+        }
+        return found.get(0).getId();
+    }
+
     private ChequeRef ref(ChequeLeaf l) {
         return ref(l, booksById(), accountsById());
     }

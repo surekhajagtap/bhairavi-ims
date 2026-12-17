@@ -63,6 +63,27 @@ public class SettingsService implements SettingsFacade {
 
     @Override
     @Transactional(readOnly = true)
+    public in.bhairavi.app.settings.TrackingSettings tracking() {
+        FirmSettings s = row();
+        return new in.bhairavi.app.settings.TrackingSettings(s.isTrackingEnabled(), s.getTrackingMode(),
+                s.getTrackingIntervalMin(), s.getTrackingRetentionDays());
+    }
+
+    @Transactional
+    public in.bhairavi.app.settings.TrackingSettings updateTracking(boolean enabled, String mode, int intervalMin,
+            int retentionDays) {
+        if (!"WORK_HOURS".equals(mode)) { // owner, 16 Dec 2026: working time only, when present
+            throw ApiException.badRequest("TRACKING_MODE_INVALID", "Location is shared only in working time.");
+        }
+        if (intervalMin < 5 || intervalMin > 120 || retentionDays < 7 || retentionDays > 400) {
+            throw ApiException.badRequest("TRACKING_VALUE_INVALID", "Every 5 to 120 minutes; keep for 7 to 400 days.");
+        }
+        row().updateTracking(enabled, mode, intervalMin, retentionDays);
+        return tracking();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public FirmProfile firm() {
         FirmSettings s = row();
         return new FirmProfile(s.getName(), s.getAddress(), s.getPhone(), s.getRegistrationNo(), s.getLogoFileId(),

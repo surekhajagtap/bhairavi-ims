@@ -56,6 +56,24 @@ public class NumberingService {
         return new IssuedNumber(key, period, value, key.format(value, period));
     }
 
+    /**
+     * After importing paper notes: the series continues after {@code used} (e.g. MOIN, 2025, 27 → next MOIN028/2025).
+     * Never moves a series back.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void continueAfter(SequenceKey key, String period, long used) {
+        long next = Math.max(props.startFor(key, period), used + 1);
+        jdbc.sql("""
+                INSERT INTO number_sequence (id, seq_key, period, next_value)
+                VALUES (:id, :key, :period, :next)
+                ON CONFLICT (seq_key, period) DO UPDATE
+                   SET next_value = GREATEST(number_sequence.next_value, EXCLUDED.next_value),
+                       version = number_sequence.version + 1, updated_at = now()
+                """)
+                .param("id", UuidV7.next()).param("key", key.name()).param("period", period).param("next", next)
+                .update();
+    }
+
     /** A number taken from a series: e.g. MOIN, 2026, 27, "MOIN027/2026". */
     public record IssuedNumber(SequenceKey key, String period, long value, String text) {
     }

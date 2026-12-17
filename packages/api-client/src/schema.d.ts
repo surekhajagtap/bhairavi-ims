@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Location tracking of staff phones: on / off, when (WORK_HOURS or ALWAYS), how often, how long kept */
+        get: operations["tracking"];
+        put: operations["updateTracking"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/office": {
         parameters: {
             query?: never;
@@ -190,6 +207,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tracking/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload queued points (up to 500); points outside the allowed time are not kept */
+        post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tracking/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The person agrees to location sharing (DPDP Act); logged */
+        post: operations["consent"];
+        /** The person withdraws consent; tracking stops */
+        delete: operations["withdraw"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tasks": {
         parameters: {
             query?: never;
@@ -252,7 +304,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Add a photo (kind=PHOTO) or another file (kind=FILE): PDF, JPG or PNG up to 5 MB */
-        post: operations["upload"];
+        post: operations["upload_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -391,7 +443,7 @@ export interface paths {
         get: operations["documents"];
         put?: never;
         /** Upload a document (PDF/JPG/PNG, max 5 MB) as the next version of its type (INVR-03) */
-        post: operations["upload_1"];
+        post: operations["upload_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -501,6 +553,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/imports/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import a filled template: all rows are saved, or none if any row has a problem */
+        post: operations["run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a filled template: every problem per sheet and row; nothing is saved */
+        post: operations["check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/holidays": {
         parameters: {
             query?: never;
@@ -528,7 +614,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Upload a PDF, JPG or PNG (max 5 MB); returns the file id */
-        post: operations["upload_2"];
+        post: operations["upload_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -563,7 +649,7 @@ export interface paths {
         get: operations["documents_1"];
         put?: never;
         /** Upload a document (AADHAAR, PAN, PHOTO, OTHER); a PHOTO becomes the profile photo */
-        post: operations["upload_3"];
+        post: operations["upload_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -911,6 +997,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tracking/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Route of one person on one day (Admin / Super Admin); the view is logged */
+        get: operations["route"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tracking/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** For the phone: is tracking on now, how often, consent needed? */
+        get: operations["config"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tasks/{id}": {
         parameters: {
             query?: never;
@@ -1115,6 +1235,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/imports/template.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Excel template with instructions (Super Admin) */
+        get: operations["template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/{id}/url": {
         parameters: {
             query?: never;
@@ -1234,6 +1371,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attendance/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Monthly report per person (ATT-07): present, late, out on duty, absent, hours */
+        get: operations["report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance/report.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Monthly report as Excel (logged as an export) */
+        get: operations["reportExcel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attendance/me": {
         parameters: {
             query?: never;
@@ -1243,6 +1414,23 @@ export interface paths {
         };
         /** My month (ATT-07), month as yyyy-MM */
         get: operations["mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The day board: everyone who must check in (in my scope) and their state */
+        get: operations["board"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1341,6 +1529,22 @@ export interface components {
             defaultTatMin?: number;
             active?: boolean;
         };
+        TrackingRequest: {
+            enabled?: boolean;
+            mode: string;
+            /** Format: int32 */
+            intervalMin?: number;
+            /** Format: int32 */
+            retentionDays?: number;
+        };
+        TrackingSettings: {
+            enabled?: boolean;
+            mode?: string;
+            /** Format: int32 */
+            intervalMin?: number;
+            /** Format: int32 */
+            retentionDays?: number;
+        };
         OfficeRequest: {
             officeLat: number;
             officeLng: number;
@@ -1413,13 +1617,13 @@ export interface components {
         };
         EmailEventDto: {
             /** @enum {string} */
-            event?: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_ASSIGNED" | "TASK_UPDATED" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW";
+            event?: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_ASSIGNED" | "TASK_UPDATED" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW" | "TRACKING_GAP";
             label?: string;
             enabled?: boolean;
         };
         PrefChange: {
             /** @enum {string} */
-            event: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_ASSIGNED" | "TASK_UPDATED" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW";
+            event: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_ASSIGNED" | "TASK_UPDATED" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW" | "TRACKING_GAP";
             channels: {
                 [key: string]: boolean;
             };
@@ -1429,7 +1633,7 @@ export interface components {
         };
         PrefDto: {
             /** @enum {string} */
-            event: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_ASSIGNED" | "TASK_UPDATED" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW";
+            event: "INVESTMENT_APPROVAL_WAITING" | "INVESTMENT_APPROVED" | "INVESTMENT_SENT_BACK" | "PAYOUT_DUE" | "PAYOUT_OVERDUE" | "MATURITY_DUE" | "BIRTHDAY" | "ANNIVERSARY" | "TASK_ASSIGNED" | "TASK_UPDATED" | "TASK_AMBER" | "TASK_BREACHED" | "CHEQUE_BOOK_LOW" | "TRACKING_GAP";
             label?: string;
             critical?: boolean;
             channels: {
@@ -1474,6 +1678,30 @@ export interface components {
             /** Format: int32 */
             updated?: number;
         };
+        PointRequest: {
+            /** Format: date-time */
+            recordedAt: string;
+            lat: number;
+            lng: number;
+            /** Format: double */
+            accuracyM?: number;
+            mocked?: boolean;
+            source?: string;
+            /** Format: uuid */
+            taskId?: string;
+        };
+        UploadRequest: {
+            points: components["schemas"]["PointRequest"][];
+        };
+        UploadResult: {
+            /** Format: int32 */
+            saved?: number;
+            /** Format: int32 */
+            skipped?: number;
+        };
+        ConsentRequest: {
+            version?: string;
+        };
         CreateRequest: {
             title: string;
             details?: string;
@@ -1488,6 +1716,9 @@ export interface components {
             dueAt?: string;
             outsideOffice?: boolean;
             checklist?: string[];
+            placeText?: string;
+            placeLat?: number;
+            placeLng?: number;
         };
         ChecklistLine: {
             /** Format: uuid */
@@ -1552,6 +1783,9 @@ export interface components {
             link?: string;
             canWork?: boolean;
             canCheck?: boolean;
+            placeText?: string;
+            placeLat?: number;
+            placeLng?: number;
             checklist?: components["schemas"]["ChecklistLine"][];
             files?: components["schemas"]["FileInfo"][];
         };
@@ -1841,6 +2075,28 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
             sha256?: string;
+        };
+        Problem: {
+            sheet?: string;
+            /** Format: int32 */
+            row?: number;
+            message?: string;
+        };
+        Report: {
+            saved?: boolean;
+            /** Format: int32 */
+            chequeBooks?: number;
+            /** Format: int32 */
+            cheques?: number;
+            /** Format: int32 */
+            investors?: number;
+            /** Format: int32 */
+            investments?: number;
+            /** Format: int32 */
+            payouts?: number;
+            /** Format: int32 */
+            payoutsMarkedPaid?: number;
+            problems?: components["schemas"]["Problem"][];
         };
         HolidayRequest: {
             /** Format: date */
@@ -2134,6 +2390,66 @@ export interface components {
         WebPushKey: {
             publicKey?: string;
         };
+        Gap: {
+            /** Format: date-time */
+            from?: string;
+            /** Format: date-time */
+            to?: string;
+            /** Format: int64 */
+            minutes?: number;
+        };
+        Route: {
+            /** Format: uuid */
+            userId?: string;
+            name?: string;
+            /** Format: date */
+            date?: string;
+            points?: components["schemas"]["RoutePoint"][];
+            gaps?: components["schemas"]["Gap"][];
+            /** Format: double */
+            distanceKm?: number;
+            tasks?: components["schemas"]["TaskProof"][];
+            consent?: boolean;
+        };
+        RoutePoint: {
+            /** Format: date-time */
+            at?: string;
+            lat?: number;
+            lng?: number;
+            /** Format: double */
+            accuracyM?: number;
+            mocked?: boolean;
+            source?: string;
+            /** Format: uuid */
+            taskId?: string;
+        };
+        TaskProof: {
+            /** Format: uuid */
+            taskId?: string;
+            title?: string;
+            place?: string;
+            source?: string;
+            /** Format: date-time */
+            at?: string;
+            lat?: number;
+            lng?: number;
+            /** Format: int32 */
+            metresFromPlace?: number;
+            far?: boolean;
+        };
+        Config: {
+            enabled?: boolean;
+            mode?: string;
+            /** Format: int32 */
+            intervalMin?: number;
+            consentNeeded?: boolean;
+            consentVersion?: string;
+            activeNow?: boolean;
+            /** Format: time-local */
+            officeStart?: string;
+            /** Format: time-local */
+            officeEnd?: string;
+        };
         PageResponseTaskResponse: {
             content?: components["schemas"]["TaskResponse"][];
             /** Format: int32 */
@@ -2318,6 +2634,42 @@ export interface components {
             radiusM?: number;
             record?: components["schemas"]["AttendanceResponse"];
         };
+        MonthRow: {
+            /** Format: uuid */
+            userId?: string;
+            name?: string;
+            role?: string;
+            /** Format: int32 */
+            workingDays?: number;
+            /** Format: int32 */
+            present?: number;
+            /** Format: int32 */
+            late?: number;
+            /** Format: int32 */
+            outOnDuty?: number;
+            /** Format: int32 */
+            absent?: number;
+            /** Format: int64 */
+            workedMin?: number;
+            /** Format: int32 */
+            flagged?: number;
+        };
+        BoardResponse: {
+            /** Format: date */
+            date?: string;
+            /** @enum {string} */
+            dayType?: "WORKING" | "WEEKLY_OFF" | "HOLIDAY";
+            rows?: components["schemas"]["BoardRowResponse"][];
+        };
+        BoardRowResponse: {
+            /** Format: uuid */
+            userId?: string;
+            name?: string;
+            role?: string;
+            /** @enum {string} */
+            state?: "IN_OFFICE" | "LATE" | "OUT_ON_DUTY" | "NOT_IN" | "ABSENT" | "OFF";
+            record?: components["schemas"]["AttendanceResponse"];
+        };
     };
     responses: never;
     parameters: never;
@@ -2375,6 +2727,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TypeResponse"];
+                };
+            };
+        };
+    };
+    tracking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TrackingSettings"];
+                };
+            };
+        };
+    };
+    updateTracking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TrackingSettings"];
                 };
             };
         };
@@ -2694,6 +3090,70 @@ export interface operations {
             };
         };
     };
+    upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UploadResult"];
+                };
+            };
+        };
+    };
+    consent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConsentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list_1: {
         parameters: {
             query?: {
@@ -2794,7 +3254,7 @@ export interface operations {
             };
         };
     };
-    upload: {
+    upload_1: {
         parameters: {
             query?: {
                 kind?: string;
@@ -3062,7 +3522,7 @@ export interface operations {
             };
         };
     };
-    upload_1: {
+    upload_2: {
         parameters: {
             query: {
                 docType: string;
@@ -3266,6 +3726,60 @@ export interface operations {
             };
         };
     };
+    run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Report"];
+                };
+            };
+        };
+    };
+    check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Report"];
+                };
+            };
+        };
+    };
     holidays: {
         parameters: {
             query?: {
@@ -3312,7 +3826,7 @@ export interface operations {
             };
         };
     };
-    upload_2: {
+    upload_3: {
         parameters: {
             query?: {
                 entityType?: string;
@@ -3409,7 +3923,7 @@ export interface operations {
             };
         };
     };
-    upload_3: {
+    upload_4: {
         parameters: {
             query: {
                 docType: string;
@@ -4067,6 +4581,49 @@ export interface operations {
             };
         };
     };
+    route: {
+        parameters: {
+            query: {
+                userId: string;
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Route"];
+                };
+            };
+        };
+    };
+    config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Config"];
+                };
+            };
+        };
+    };
     get_4: {
         parameters: {
             query?: never;
@@ -4335,6 +4892,26 @@ export interface operations {
             };
         };
     };
+    template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
     url: {
         parameters: {
             query?: never;
@@ -4503,6 +5080,50 @@ export interface operations {
             };
         };
     };
+    report: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MonthRow"][];
+                };
+            };
+        };
+    };
+    reportExcel: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
     mine: {
         parameters: {
             query: {
@@ -4521,6 +5142,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AttendanceResponse"][];
+                };
+            };
+        };
+    };
+    board: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BoardResponse"];
                 };
             };
         };

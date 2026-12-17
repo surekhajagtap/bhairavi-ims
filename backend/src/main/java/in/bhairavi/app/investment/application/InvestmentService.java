@@ -13,11 +13,15 @@ import in.bhairavi.app.audit.AuditFacade;
 import in.bhairavi.app.cheque.ChequeFacade;
 import in.bhairavi.app.cheque.ChequeRef;
 import in.bhairavi.app.identity.IdentityFacade;
+import in.bhairavi.app.investment.domain.Frequency;
 import in.bhairavi.app.investment.domain.Investment;
 import in.bhairavi.app.investment.domain.InvestmentStatus;
 import in.bhairavi.app.investment.domain.InvestmentType;
+import in.bhairavi.app.investment.domain.PaymentMode;
+import in.bhairavi.app.investment.domain.RateBasis;
 import in.bhairavi.app.investment.domain.ReturnCalculator;
 import in.bhairavi.app.investment.domain.ReturnCalculator.Calculation;
+import in.bhairavi.app.investment.domain.TenureType;
 import in.bhairavi.app.investment.infra.InvestmentRepository;
 import in.bhairavi.app.investor.InvestorFacade;
 import in.bhairavi.app.investor.InvestorRef;
@@ -46,7 +50,7 @@ import org.springframework.transaction.annotation.Transactional;
  * reason back to DRAFT. Holders of INVESTMENT:ACTIVATE may also activate a draft directly. Data scope by creator.
  */
 @Service
-public class InvestmentService {
+public class InvestmentService implements in.bhairavi.app.investment.InvestmentFacade {
 
     static final String VIEW = "INVESTMENT:VIEW";
     static final String EDIT = "INVESTMENT:EDIT";
@@ -147,6 +151,51 @@ public class InvestmentService {
                     alert(investment, "investment.approved", actor.name()));
         }
         return investment;
+    }
+
+    private static final java.util.regex.Pattern REF = java.util.regex.Pattern.compile("^(MOIN|FTIN)(\\d{1,6})/(\\d{4})$");
+
+    @Override
+    @Transactional
+    public Imported importActive(AuthUser actor, ImportedInvestment in) {
+        String ref = in.refNo() == null ? "" : in.refNo().strip().toUpperCase(java.util.Locale.ROOT).replace(" ", "");
+        java.util.regex.Matcher m = REF.matcher(ref);
+        if (!m.matches()) {
+            throw ApiException.badRequest("IMPORT_REF_INVALID", "Ref. No. must look like MOIN027/2025 or FTIN011/2025.");
+        }
+        if (repository.existsByRefNo(ref)) {
+            throw ApiException.conflict("IMPORT_REF_EXISTS", "Ref. No. " + ref + " is already in the app.");
+        }
+        if (investors.find(in.investorId()).isEmpty()) {
+            throw ApiException.badRequest(InvestmentErrors.INVESTOR_NOT_FOUND, "Investor not found.");
+        }
+        if (in.securityChequeId() == null) {
+            throw ApiException.badRequest(InvestmentErrors.SECURITY_CHEQUE_REQUIRED, "The security cheque is needed.");
+        }
+        InvestmentType type = InvestmentType.valueOf(in.type());
+        boolean open = type == InvestmentType.MONTHLY && in.tenureMonths() == null;
+        ReturnCalculator.Terms terms = new ReturnCalculator.Terms(type, in.amount(), in.rateBp(),
+                in.rateBasis() == null ? null : RateBasis.valueOf(in.rateBasis()),
+                in.frequency() == null ? null : Frequency.valueOf(in.frequency()), null, null, in.payoutDay(),
+                in.investDate(), in.firstPayoutDate(), open ? TenureType.OPEN : TenureType.FIXED_MONTHS,
+                open ? (in.noticeDays() == null ? 30 : in.noticeDays()) : null, open ? null : in.tenureMonths(),
+                in.maturityAmount(), null);
+        Investment.Draft draft = new Investment.Draft(terms, PaymentMode.valueOf(in.mode()),
+                in.payoutMode() == null ? null : PaymentMode.valueOf(in.payoutMode()), "Imported from paper records",
+                in.securityChequeId());
+        requireAvailableCheque(draft.securityChequeId(), null);
+        Investment investment = new Investment(in.investorId());
+        investment.applyTerms(draft, calculate(terms));
+        repository.save(investment);
+        issueSecurityCheque(investment);
+        investment.activate(ref, actor.userId(), clock.instant());
+        repository.flush();
+        int rows = createPayouts(investment);
+        int paid = in.paidUpTo() == null ? 0 : payouts.markPaidBefore(investment.getId(), in.paidUpTo(),
+                investment.getPayoutMode() == null ? null : investment.getPayoutMode().name());
+        numbering.continueAfter(SequenceKey.valueOf(m.group(1)), m.group(3), Long.parseLong(m.group(2)));
+        audit.record("IMPORT", ENTITY_TYPE, investment.getId(), null, Map.of("refNo", ref, "payouts", rows, "markedPaid", paid));
+        return new Imported(investment.getId(), rows, paid);
     }
 
     @Transactional

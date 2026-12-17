@@ -75,11 +75,15 @@ public final class PermissionCatalog {
     // --- Attendance (ATT) ---
     public static final String ATTENDANCE_MARK = def("ATTENDANCE:MARK", "Attendance", "Mark own attendance", false);
     public static final String ATTENDANCE_VIEW = def("ATTENDANCE:VIEW", "Attendance", "See attendance", true);
+    /** Routes of staff phones (location tracking, ADR-005): Super Admin and Admin only (owner, 16 Dec 2026). */
+    public static final String LOCATION_VIEW = def("LOCATION:VIEW", "Attendance", "See staff locations and routes", false);
     // --- Reports ---
     public static final String REPORT_VIEW = def("REPORT:VIEW", "Reports", "See reports", true);
     // --- Settings (ATT-01, LV-03, NTF-03) ---
     public static final String SETTINGS_VIEW = def("SETTINGS:VIEW", "Settings", "See settings", false);
     public static final String SETTINGS_EDIT = def("SETTINGS:EDIT", "Settings", "Change settings and holidays", false);
+    /** Excel import of existing records – Super Admin only (owner, 15 Dec 2026). */
+    public static final String IMPORT_RUN = def("IMPORT:RUN", "Settings", "Import existing records from Excel", false);
     // --- Activity log (AUD-03) ---
     public static final String AUDIT_VIEW = def("AUDIT:VIEW", "Activity log", "See activity log", false);
     // --- Cross-cutting ---
@@ -109,7 +113,7 @@ public final class PermissionCatalog {
                 PAYOUT_VIEW, PAYOUT_MARK_PAID,
                 CHEQUE_VIEW, CHEQUE_MANAGE, CHEQUE_ISSUE, CHEQUE_EDIT, CHEQUE_EXPORT,
                 TASK_VIEW, TASK_CREATE, TASK_ASSIGN, TASK_EDIT,
-                ATTENDANCE_MARK, ATTENDANCE_VIEW, REPORT_VIEW, SETTINGS_VIEW,
+                ATTENDANCE_MARK, ATTENDANCE_VIEW, LOCATION_VIEW, REPORT_VIEW, SETTINGS_VIEW,
                 FILE_UPLOAD, FILE_VIEW, PII_VIEW, NOTIFICATION_VIEW);
 
         // Manager (team lead): own + team

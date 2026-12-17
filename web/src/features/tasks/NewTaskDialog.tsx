@@ -23,6 +23,15 @@ import { errorMessage } from '../../lib/errors';
 import { IST } from '../../lib/format';
 import { hoursText, PRIORITY_LABEL, useCreateTask, usePeople, useTaskTypes, type Person } from './api';
 
+/** "20.0050, 73.7600" → [20.005, 73.76] (a position copied from Google Maps). */
+export function parsePosition(text: string): [number, number] | null {
+  const m = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(text);
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
+}
+
 /** TASK-01: give a to-do to yourself or others, with a usual time (hours of office time) or a finish time. */
 export function NewTaskDialog({ onClose }: { onClose(): void }) {
   const { me } = useAuth();
@@ -41,6 +50,8 @@ export function NewTaskDialog({ onClose }: { onClose(): void }) {
   const [details, setDetails] = useState('');
   const [checklist, setChecklist] = useState('');
   const [outside, setOutside] = useState(false);
+  const [place, setPlace] = useState('');
+  const [position, setPosition] = useState('');
   const [touched, setTouched] = useState(false);
 
   const options: Person[] = (people.data ?? []).map((p) => (p.id === me?.id ? self : p));
@@ -52,6 +63,7 @@ export function NewTaskDialog({ onClose }: { onClose(): void }) {
   const errors = {
     title: !title.trim() ? 'Write what needs to be done' : '',
     who: who.length === 0 ? 'Choose at least one person' : '',
+    position: outside && position.trim() && !parsePosition(position) ? 'Paste two numbers like 20.0050, 73.7600' : '',
     time:
       timeBy === 'hours'
         ? !(Number(hours) > 0)
@@ -76,6 +88,9 @@ export function NewTaskDialog({ onClose }: { onClose(): void }) {
         tatHours: timeBy === 'hours' ? Number(hours) : undefined,
         dueAt: timeBy === 'time' ? dayjs.tz(finishBy, IST).toISOString() : undefined,
         outsideOffice: outside,
+        placeText: outside ? place.trim() || undefined : undefined,
+        placeLat: outside ? parsePosition(position)?.[0] : undefined,
+        placeLng: outside ? parsePosition(position)?.[1] : undefined,
         checklist: checklist.split('\n').map((l) => l.trim()).filter(Boolean),
       },
       {
@@ -152,6 +167,19 @@ export function NewTaskDialog({ onClose }: { onClose(): void }) {
           <TextField label="More details" multiline minRows={2} value={details} onChange={(e) => setDetails(e.target.value)} />
           <TextField label="Checklist (one step per line)" multiline minRows={2} value={checklist} onChange={(e) => setChecklist(e.target.value)} />
           <FormControlLabel control={<Checkbox checked={outside} onChange={(e) => setOutside(e.target.checked)} />} label="Work outside the office" />
+          {outside && (
+            <>
+              <TextField label="Where? (place)" placeholder="Nashik, Bank of Maharashtra, College Road" value={place} onChange={(e) => setPlace(e.target.value)} />
+              <TextField
+                label="Map position (optional)"
+                placeholder="20.0050, 73.7600"
+                value={position}
+                onChange={(e) => setPosition(e.target.value)}
+                error={!!show('position')}
+                helperText={show('position') ?? 'In Google Maps, press and hold on the place and copy the two numbers. Then the app shows how far the person was from it.'}
+              />
+            </>
+          )}
         </Stack>
       </DialogContent>
       <DialogActions>

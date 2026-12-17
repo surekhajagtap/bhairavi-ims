@@ -18,4 +18,6 @@ public interface AttendanceRepository extends JpaRepository<Attendance, UUID> {
     List<Attendance> findByWorkDateAndUserIdInOrderByInAt(LocalDate workDate, Collection<UUID> userIds);
 
     List<Attendance> findByWorkDateOrderByInAt(LocalDate workDate);
+
+    List<Attendance> findByWorkDateBetween(LocalDate from, LocalDate to);
 }

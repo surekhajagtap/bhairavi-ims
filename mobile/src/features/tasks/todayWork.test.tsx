@@ -45,12 +45,13 @@ describe("today's work on the phone", () => {
     await waitFor(() => expect(calls.find((c) => c.path.endsWith('/cant-do'))?.body).toEqual({ reason: 'Bank closed' }));
   });
 
-  it('finishes with a photo from the camera', async () => {
+  it('Done is one tap; outside-office work also sends where the phone was', async () => {
     memorySession.setAccessToken('access-1');
+    const outside = { ...task, outsideOffice: true };
     const calls = mockApi({
-      'GET /api/v1/tasks': { body: { content: [task], totalElements: 1 } },
-      [`POST /api/v1/tasks/${T1}/files`]: { status: 201, body: { id: 'f1' } },
-      [`POST /api/v1/tasks/${T1}/done`]: { body: { ...task, status: 'DONE' } },
+      'GET /api/v1/tasks': { body: { content: [outside], totalElements: 1 } },
+      [`POST /api/v1/tasks/${T1}/done`]: { body: { ...outside, status: 'DONE' } },
+      'POST /api/v1/tracking/points': { body: { saved: 1, skipped: 0 } },
     });
     await render(
       <Providers>
@@ -58,9 +59,12 @@ describe("today's work on the phone", () => {
       </Providers>,
     );
     await fireEvent.press(await screen.findByRole('button', { name: 'Done Deposit cheques at SBI' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Take photo and finish' }));
     await waitFor(() => expect(calls.some((c) => c.path.endsWith('/done'))).toBe(true));
-    expect(calls.findIndex((c) => c.path.endsWith('/files'))).toBeLessThan(calls.findIndex((c) => c.path.endsWith('/done')));
+    await waitFor(() =>
+      expect(calls.find((c) => c.path === '/api/v1/tracking/points')?.body).toMatchObject({
+        points: [{ lat: 20.548, lng: 74.228, source: 'TASK_DONE', taskId: T1 }],
+      }),
+    );
   });
 
   it('shows due times in India time', () => {

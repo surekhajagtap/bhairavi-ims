@@ -17,11 +17,15 @@ public record NotificationProperties(String mailFrom, String webBaseUrl, WebPush
         }
     }
 
-    public record Fcm(boolean enabled) {
+    /**
+     * Android push through Firebase. {@code credentialsFile}: path on the server to the Firebase service-account JSON
+     * (never in git). Both are needed; without them push stays off.
+     */
+    public record Fcm(boolean enabled, String credentialsFile) {
     }
 
     public NotificationProperties {
         webPush = webPush == null ? new WebPush(null, null, null) : webPush;
-        fcm = fcm == null ? new Fcm(false) : fcm;
+        fcm = fcm == null ? new Fcm(false, null) : fcm;
     }
 }

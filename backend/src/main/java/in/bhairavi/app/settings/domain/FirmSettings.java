@@ -67,6 +67,18 @@ public class FirmSettings extends AuditedEntity {
     private Short[] weeklyOff = new Short[0];
     @Column(name = "alert_lead_days", nullable = false)
     private int alertLeadDays = 2;
+    @Column(name = "tracking_enabled", nullable = false)
+    private boolean trackingEnabled = true;
+
+    @Column(name = "tracking_mode", nullable = false)
+    private String trackingMode = "WORK_HOURS";
+
+    @Column(name = "tracking_interval_min", nullable = false)
+    private int trackingIntervalMin = 15;
+
+    @Column(name = "tracking_retention_days", nullable = false)
+    private int trackingRetentionDays = 180; // owner, 16 Dec 2026
+
     @Column(name = "morning_alert_time", nullable = false)
     private LocalTime morningAlertTime = LocalTime.of(9, 0);
     @Column(nullable = false)
@@ -142,6 +154,10 @@ public class FirmSettings extends AuditedEntity {
         s.put("weeklyOff", List.copyOf(weeklyOffDays()));
         s.put("alertLeadDays", alertLeadDays);
         s.put("morningAlertTime", morningAlertTime);
+        s.put("trackingEnabled", trackingEnabled);
+        s.put("trackingMode", trackingMode);
+        s.put("trackingIntervalMin", trackingIntervalMin);
+        s.put("trackingRetentionDays", trackingRetentionDays);
         return s;
     }
 
@@ -215,5 +231,28 @@ public class FirmSettings extends AuditedEntity {
 
     public String getProprietorMobile() {
         return proprietorMobile;
+    }
+
+    public void updateTracking(boolean enabled, String mode, int intervalMin, int retentionDays) {
+        this.trackingEnabled = enabled;
+        this.trackingMode = mode;
+        this.trackingIntervalMin = intervalMin;
+        this.trackingRetentionDays = retentionDays;
+    }
+
+    public boolean isTrackingEnabled() {
+        return trackingEnabled;
+    }
+
+    public String getTrackingMode() {
+        return trackingMode;
+    }
+
+    public int getTrackingIntervalMin() {
+        return trackingIntervalMin;
+    }
+
+    public int getTrackingRetentionDays() {
+        return trackingRetentionDays;
     }
 }

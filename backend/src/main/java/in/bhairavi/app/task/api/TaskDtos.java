@@ -24,7 +24,10 @@ final class TaskDtos {
     record CreateRequest(@NotBlank @Size(max = 200) String title, @Size(max = 4000) String details, UUID typeId,
             @Size(max = 50) List<UUID> assigneeIds, TaskPriority priority,
             @Positive @Max(2000) Double tatHours, Instant dueAt, Boolean outsideOffice,
-            @Size(max = 30) List<@Size(max = 200) String> checklist) {
+            @Size(max = 30) List<@Size(max = 200) String> checklist,
+            @Size(max = 200) String placeText,
+            @jakarta.validation.constraints.DecimalMin("-90") @jakarta.validation.constraints.DecimalMax("90") java.math.BigDecimal placeLat,
+            @jakarta.validation.constraints.DecimalMin("-180") @jakarta.validation.constraints.DecimalMax("180") java.math.BigDecimal placeLng) {
     }
 
     record RemarkRequest(@Size(max = 2000) String remark) {
@@ -54,6 +57,7 @@ final class TaskDtos {
             Person assigner, TaskPriority priority, boolean outsideOffice, TaskStatus status, SlaState slaState,
             Instant startedAt, int tatMin, Instant dueAt, Instant doneAt, String doneRemark, String cantDoReason,
             Instant closedAt, int reopenCount, boolean automatic, String link, boolean canWork, boolean canCheck,
+            String placeText, java.math.BigDecimal placeLat, java.math.BigDecimal placeLng,
             List<ChecklistLine> checklist, List<FileInfo> files) {
     }
 }

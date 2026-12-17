@@ -16,6 +16,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
+import in.bhairavi.app.attendance.application.AttendanceExcel;
+import in.bhairavi.app.attendance.application.AttendanceReports;
 import in.bhairavi.app.attendance.application.AttendanceService;
 import in.bhairavi.app.attendance.domain.Attendance;
 import in.bhairavi.app.attendance.domain.AttendanceStatus;
@@ -55,12 +57,55 @@ class AttendanceController {
             AttendanceResponse record) {
     }
 
+    record BoardRowResponse(UUID userId, String name, String role, AttendanceReports.BoardState state,
+            AttendanceResponse record) {
+    }
+
+    record BoardResponse(LocalDate date, AttendanceReports.DayType dayType, List<BoardRowResponse> rows) {
+    }
+
     private final AttendanceService attendance;
+    private final AttendanceReports reports;
+    private final AttendanceExcel excel;
     private final IdentityFacade identity;
 
-    AttendanceController(AttendanceService attendance, IdentityFacade identity) {
+    AttendanceController(AttendanceService attendance, AttendanceReports reports, AttendanceExcel excel,
+            IdentityFacade identity) {
         this.attendance = attendance;
+        this.reports = reports;
+        this.excel = excel;
         this.identity = identity;
+    }
+
+    @Operation(summary = "The day board: everyone who must check in (in my scope) and their state")
+    @GetMapping("/board")
+    @PreAuthorize("hasAuthority('ATTENDANCE:VIEW')")
+    BoardResponse board(@RequestParam(required = false) LocalDate date) {
+        AuthUser me = CurrentUser.require();
+        AttendanceReports.Board b = reports.board(me, date == null ? attendance.today(me).date() : date);
+        Map<UUID, String> names = new HashMap<>();
+        return new BoardResponse(b.date(), b.dayType(), b.rows().stream().map(r -> new BoardRowResponse(r.userId(),
+                r.name(), r.role(), r.state(), r.record() == null ? null : response(r.record(), names))).toList());
+    }
+
+    @Operation(summary = "Monthly report per person (ATT-07): present, late, out on duty, absent, hours")
+    @GetMapping("/report")
+    @PreAuthorize("hasAuthority('ATTENDANCE:VIEW')")
+    List<AttendanceReports.MonthRow> report(@RequestParam YearMonth month) {
+        return reports.month(CurrentUser.require(), month);
+    }
+
+    @Operation(summary = "Monthly report as Excel (logged as an export)")
+    @GetMapping(value = "/report.xlsx", produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    @PreAuthorize("hasAuthority('ATTENDANCE:VIEW')")
+    ResponseEntity<byte[]> reportExcel(@RequestParam YearMonth month) {
+        byte[] file = excel.month(CurrentUser.require(), month);
+        return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"attendance-" + month + ".xlsx\"")
+                .contentType(org.springframework.http.MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(file);
     }
 
     @Operation(summary = "Check in with GPS (ATT-02..04): inside the office circle, or outside with an outside-office to-do")

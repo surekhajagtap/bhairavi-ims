@@ -35,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
  * the day starts at the task). Mocked or weak GPS is saved but flagged for the Admin.
  */
 @Service
-public class AttendanceService {
+public class AttendanceService implements in.bhairavi.app.attendance.AttendanceFacade {
 
     public static final String OFFICE_NOT_SET = "OFFICE_NOT_SET";
     public static final String OUTSIDE_OFFICE = "OUTSIDE_OFFICE";
@@ -127,6 +127,16 @@ public class AttendanceService {
         GeoFence.Check where = fence(office).check(r.lat().doubleValue(), r.lng().doubleValue(), r.accuracyM());
         a.checkOut(now, fix(r), (int) Math.round(where.distanceM()), AttendanceRules.flag(r.mocked(), r.accuracyM()));
         return a;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean presentAt(UUID userId, Instant at) {
+        LocalDate day = at.atZone(BusinessTime.IST).toLocalDate();
+        return repository.findByUserIdAndWorkDate(userId, day)
+                .filter(a -> a.getStatus() != AttendanceStatus.ABSENT && a.getInAt() != null)
+                .filter(a -> !a.getInAt().isAfter(at) && (a.getOutAt() == null || !a.getOutAt().isBefore(at)))
+                .isPresent();
     }
 
     @Transactional(readOnly = true)

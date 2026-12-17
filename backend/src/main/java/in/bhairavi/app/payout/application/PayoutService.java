@@ -89,6 +89,20 @@ public class PayoutService implements PayoutFacade {
         return rows.size();
     }
 
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public int markPaidBefore(UUID investmentId, LocalDate upTo, String mode) {
+        PaidMode m = mode == null ? PaidMode.CASH : PaidMode.valueOf(mode);
+        int n = 0;
+        for (Payout p : repository.findByInvestmentId(investmentId)) {
+            if (p.getStatus().unpaid() && !p.getDueDate().isAfter(upTo)) {
+                p.markPaid(p.getDueDate(), m, "Before the app", "Paid before the app (import)", null);
+                n++;
+            }
+        }
+        return n;
+    }
+
     // ------------------------------------------------------------------------------------------ lists
 
     @Transactional(readOnly = true)

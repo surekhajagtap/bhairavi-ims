@@ -86,7 +86,8 @@ class TaskController {
         AuthUser me = CurrentUser.require();
         Integer tat = r.tatHours() == null ? null : (int) Math.round(r.tatHours() * 60);
         List<Task> made = tasks.create(me, new TaskService.NewTask(r.title(), r.details(), r.typeId(), r.assigneeIds(),
-                r.priority(), tat, r.dueAt(), Boolean.TRUE.equals(r.outsideOffice()), r.checklist()));
+                r.priority(), tat, r.dueAt(), Boolean.TRUE.equals(r.outsideOffice()), r.checklist(), r.placeText(),
+                r.placeLat(), r.placeLng()));
         Map<UUID, String> names = new HashMap<>();
         Map<UUID, TypeResponse> types = types();
         return ResponseEntity.status(HttpStatus.CREATED).body(made.stream().map(t -> response(me, t, names, types, false)).toList());
@@ -196,7 +197,7 @@ class TaskController {
                 person(t.getAssignerId(), names), t.getPriority(), t.isOutsideOffice(), t.getStatus(), t.getSlaState(),
                 t.getStartedAt(), t.getTatMin(), t.getDueAt(), t.getDoneAt(), t.getDoneRemark(), t.getCantDoReason(),
                 t.getClosedAt(), t.getReopenCount(), t.getAutoKey() != null, link, tasks.canWork(me, t),
-                tasks.canCheck(me, t), lines, files);
+                tasks.canCheck(me, t), t.getPlaceText(), t.getPlaceLat(), t.getPlaceLng(), lines, files);
     }
 
     private Person person(UUID id, Map<UUID, String> names) {

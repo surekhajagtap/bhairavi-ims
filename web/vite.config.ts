@@ -23,6 +23,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'], // e2e/ is Playwright (pnpm e2e)
     css: false,
     testTimeout: 30000, // long form-filling flows on a busy machine
     maxWorkers: 4, // screens lazy-load MUI + DataGrid; too many parallel jsdom workers starve each other

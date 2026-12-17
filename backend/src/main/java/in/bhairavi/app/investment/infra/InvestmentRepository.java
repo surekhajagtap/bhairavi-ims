@@ -13,4 +13,6 @@ public interface InvestmentRepository extends JpaRepository<Investment, UUID>, J
     @Query("select i from Investment i where i.status = in.bhairavi.app.investment.domain.InvestmentStatus.ACTIVE"
             + " and i.tenureType = in.bhairavi.app.investment.domain.TenureType.OPEN")
     List<Investment> findActiveOpen();
+
+    boolean existsByRefNo(String refNo);
 }

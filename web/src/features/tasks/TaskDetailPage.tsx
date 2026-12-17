@@ -68,7 +68,16 @@ export function TaskDetailPage() {
             <Row label="From">{t.assigner?.name ?? 'Made by the app'}</Row>
             <Row label="Type">{t.type?.name ?? '—'}</Row>
             <Row label="How urgent">{PRIORITY_LABEL[t.priority!]}</Row>
-            {t.outsideOffice && <Row label="Where">Outside the office</Row>}
+            {t.outsideOffice && (
+              <Row label="Where">
+                {t.placeText ?? 'Outside the office'}
+                {t.placeLat != null && (
+                  <Button size="small" href={`https://www.google.com/maps?q=${t.placeLat},${t.placeLng}`} target="_blank" rel="noopener noreferrer" sx={{ ml: 1 }}>
+                    Show on map
+                  </Button>
+                )}
+              </Row>
+            )}
             {t.details && (
               <Row label="Details">
                 <Typography sx={{ whiteSpace: 'pre-line' }}>{t.details}</Typography>

@@ -169,6 +169,33 @@ public class InvestorService implements InvestorFacade {
     }
 
     @Override
+    @Transactional
+    public UUID importInvestor(AuthUser actor, in.bhairavi.app.investor.InvestorFacade.NewInvestor n) {
+        findByMobile(n.mobile()).ifPresent(existing -> {
+            throw ApiException.conflict("IMPORT_INVESTOR_EXISTS",
+                    "An investor with this mobile is already in the app (" + existing.customerNo() + ").");
+        });
+        return create(actor, new InvestorInput(n.nameEn(), n.nameMr(), n.mobile(), n.email(), n.address(), n.dob(),
+                n.anniversary(), n.aadhaar(), n.pan(), n.bankAccount(), n.ifsc(), n.upiId(), List.of())).investor().getId();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<InvestorRef> findByMobile(String mobile) {
+        if (InvestorRules.blank(mobile)) {
+            return Optional.empty();
+        }
+        String m;
+        try {
+            m = InvestorRules.mobile(mobile);
+        } catch (ApiException e) {
+            return Optional.empty();
+        }
+        return repository.findDuplicates(hasher.hash(PiiKind.MOBILE, m), null, null).stream().findFirst()
+                .map(i -> new InvestorRef(i.getId(), i.getCustomerNo(), i.getNameEn(), i.getNameMr(), i.getCreatedBy()));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Optional<in.bhairavi.app.investor.InvestorNoteDetails> noteDetails(UUID investorId) {
         return repository.findById(investorId).filter(i -> i.getDeletedAt() == null)

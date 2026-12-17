@@ -110,6 +110,15 @@ public class Attendance extends AuditedEntity {
         return a;
     }
 
+    /** No check-in on a working day (marked the night after, ATT-07). */
+    public static Attendance absent(UUID userId, LocalDate day) {
+        Attendance a = new Attendance();
+        a.userId = userId;
+        a.workDate = day;
+        a.status = AttendanceStatus.ABSENT;
+        return a;
+    }
+
     public void checkOut(Instant at, Fix fix, int distanceM, String flag) {
         this.outAt = at;
         this.outLat = fix.lat();
