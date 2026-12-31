@@ -103,7 +103,6 @@ export function PayoutsPage() {
           disableColumnFilter
           disableRowSelectionOnClick
           autoHeight
-          density="compact"
           getRowClassName={({ row }) => (row.status === 'OVERDUE' ? 'overdue' : '')}
           columnVisibilityModel={phone ? { refNo: false, kind: false, paidMode: false } : {}}
           onRowClick={({ row }) => navigate(`/investments/${row.investmentId}`)}
@@ -116,7 +115,7 @@ export function PayoutsPage() {
               </Box>
             ),
           }}
-          sx={{ border: 0, minHeight: 220, '& .MuiDataGrid-row': { cursor: 'pointer' }, '& .overdue': { bgcolor: 'rgba(244, 67, 54, 0.08)' } }}
+          sx={{ border: 0, minHeight: 220, '& .MuiDataGrid-row': { cursor: 'pointer' }, '& .overdue': { bgcolor: 'var(--bh-bad-bg)' } }}
         />
       </Paper>
       {paying && <MarkPaidDialog payout={paying} onClose={() => setPaying(null)} onDone={(m) => { setPaying(null); notify(m); }} />}

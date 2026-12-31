@@ -49,10 +49,10 @@ async function send(method: string, path: string, body: unknown, token?: string)
 export async function uiLogin(page: Page, login: string, password: string, email: string) {
   await page.goto('/');
   const started = Date.now() - 1000;
-  await page.getByLabel('Mobile or email').fill(login);
+  await page.getByLabel('Mobile number or email').fill(login);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
   await page.getByLabel('Code').fill(await latestCode(email, started));
   await page.getByRole('button', { name: 'Verify' }).click();
-  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^My account/ })).toBeVisible();
 }

@@ -15,7 +15,7 @@ export default defineConfig({
     },
   },
   build: {
-    sourcemap: true,
+    sourcemap: false, // the live site must not hand out its source code
     // MUI + DataGrid are large; feature screens are already split per route. Office desktops on LAN/broadband.
     chunkSizeWarningLimit: 1000,
   },

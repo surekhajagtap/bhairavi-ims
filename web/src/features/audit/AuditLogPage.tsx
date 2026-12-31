@@ -156,7 +156,6 @@ export function AuditLogPage() {
           onPaginationModelChange={setPage}
           pageSizeOptions={[25, 50, 100, 200]}
           disableColumnFilter
-          density="compact"
           autoHeight
           onRowClick={({ row }) => setOpen(row)}
           sx={{ border: 0, '& .MuiDataGrid-row': { cursor: 'pointer' } }}

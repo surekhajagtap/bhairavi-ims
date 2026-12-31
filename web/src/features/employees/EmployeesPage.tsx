@@ -59,7 +59,6 @@ export function EmployeesPage() {
           getRowId={(r) => r.id!}
           loading={list.isPending}
           autoHeight
-          density="compact"
           disableRowSelectionOnClick
           columnVisibilityModel={phone ? { role: false, joiningDate: false, lastLoginAt: false } : {}}
           onRowClick={({ row }) => navigate(`/employees/${row.id}`)}

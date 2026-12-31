@@ -17,4 +17,18 @@ export default tseslint.config(
       'no-console': ['warn', { allow: ['warn', 'error'] }],
     },
   },
+  {
+    // Colours live only in src/styles/tokens.css, so they can be changed in one place.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[value=/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|(rgb|hsl)a?\\(/]',
+          message: 'Use a colour from src/styles/tokens.css, e.g. var(--bh-brand).',
+        },
+      ],
+    },
+  },
 );

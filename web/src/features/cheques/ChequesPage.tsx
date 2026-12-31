@@ -177,7 +177,7 @@ function Register() {
 
   return (
     <>
-      <Box sx={{ display: 'flex', gap: 1, mb: 2, flexWrap: 'wrap' }}>
+      <Box sx={{ display: 'flex', gap: 1.5, mb: 2, flexWrap: 'wrap', alignItems: 'flex-end', '& > .MuiTextField-root': { flex: '1 1 0' } }}>
         <TextField size="small" select label="Bank account" value={filter.bankAccountId ?? ''} sx={{ minWidth: 200 }}
           onChange={(e) => setFilter({ ...filter, bankAccountId: e.target.value || undefined, bookId: undefined })}>
           <MenuItem value="">All accounts</MenuItem>
@@ -218,7 +218,6 @@ function Register() {
           disableColumnFilter
           disableRowSelectionOnClick
           autoHeight
-          density="compact"
           getRowClassName={({ row }) => (row.colour ? `colour-${row.colour}` : '')}
           columnVisibilityModel={phone ? { chequeDate: false, maturityDate: false, purpose: false, remark: false, bookRange: false } : {}}
           slots={{
@@ -231,8 +230,8 @@ function Register() {
           sx={{
             border: 0,
             minHeight: 240,
-            '& .colour-GREEN': { bgcolor: 'rgba(76, 175, 80, 0.18)' },
-            '& .colour-RED': { bgcolor: 'rgba(244, 67, 54, 0.16)' },
+            '& .colour-GREEN': { bgcolor: 'var(--bh-good-bg)' },
+            '& .colour-RED': { bgcolor: 'var(--bh-bad-bg)' },
           }}
         />
       </Paper>
