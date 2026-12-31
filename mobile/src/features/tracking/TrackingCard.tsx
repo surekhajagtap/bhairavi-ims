@@ -63,7 +63,7 @@ export function TrackingCard() {
           work. Never on holidays or after office hours. The phone sends its place every {c.intervalMin} minutes. Only the Admin
           and the owner can see it. It is deleted after some months.
         </Text>
-        <Text style={styles.text} lang="mr">
+        <Text style={styles.text} accessibilityLanguage="mr">
           कामाच्या वेळेत – हजेरी लावल्यानंतर किंवा बाहेरच्या कामाच्या वेळी – कार्यालयाला तुमच्या फोनचे ठिकाण दिसेल. सुट्टीच्या दिवशी व कार्यालयीन वेळेनंतर नाही. फोन दर {c.intervalMin} मिनिटांनी ठिकाण पाठवेल. ते फक्त ॲडमिन व मालक पाहू शकतात.
         </Text>
         {agree.error ? <Banner tone="error" text={errorMessage(agree.error)} /> : null}
