@@ -23,6 +23,7 @@ describe('idle timeout (AUTH-04)', () => {
     window.history.pushState({}, '', '/');
     render(<App />);
     expect(await screen.findByText('Welcome, Asha')).toBeInTheDocument();
+    await act(async () => {}); // let the page finish starting, so the idle clock runs from now, not from the first jump
 
     await act(async () => {
       vi.advanceTimersByTime(IDLE_TIMEOUT_MS - 60_000);

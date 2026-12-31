@@ -27,7 +27,7 @@ describe('login (AUTH-01, AUTH-02)', () => {
     const user = userEvent.setup();
     openAt('/users');
 
-    await user.type(await screen.findByLabelText('Mobile or email'), '9800000001');
+    await user.type(await screen.findByLabelText('Mobile number or email'), '9800000001');
     await user.type(screen.getByLabelText('Password'), 'owner-secret-1');
     await user.click(screen.getByRole('button', { name: 'Log in' }));
 
@@ -41,8 +41,12 @@ describe('login (AUTH-01, AUTH-02)', () => {
     await user.click(screen.getByRole('button', { name: 'Verify' }));
 
     const nav = await screen.findByRole('navigation', { name: 'Main menu' });
-    expect(within(nav).getByText('Users and rights')).toBeInTheDocument();
-    expect(within(nav).getByText('Settings')).toBeInTheDocument();
+    expect(within(nav).queryByText('Settings')).not.toBeInTheDocument(); // inside the closed submenu
+    await user.click(within(nav).getByRole('button', { name: 'Admin' }));
+    expect(within(nav).getByRole('link', { name: 'Users and rights' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: 'Settings' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(within(nav).queryByRole('link', { name: 'Settings' })).not.toBeInTheDocument();
 
     const login = calls.find((c) => c.path === '/api/v1/auth/login')!;
     expect(login.body).toMatchObject({ login: '9800000001', clientType: 'WEB' });
@@ -57,10 +61,56 @@ describe('login (AUTH-01, AUTH-02)', () => {
     });
     const user = userEvent.setup();
     openAt('/');
-    await user.type(await screen.findByLabelText('Mobile or email'), 'someone');
+    await user.type(await screen.findByLabelText('Mobile number or email'), 'someone');
     await user.type(screen.getByLabelText('Password'), 'wrong');
     await user.click(screen.getByRole('button', { name: 'Log in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Wrong mobile/email or password.');
+  });
+});
+
+describe('show password', () => {
+  it('shows the password only while asked, and hides it again when the form is sent', async () => {
+    mockApi({
+      'POST /api/v1/auth/refresh': { status: 401, body: {} },
+      'POST /api/v1/auth/login': { status: 401, body: { code: 'INVALID_CREDENTIALS' } },
+    });
+    const user = userEvent.setup();
+    openAt('/login');
+    const password = await screen.findByLabelText('Password');
+    expect(password).toHaveAttribute('type', 'password');
+    await user.type(screen.getByLabelText('Mobile number or email'), 'someone');
+    await user.type(password, 'secret-1');
+    await user.click(screen.getByRole('button', { name: 'Show' }));
+    expect(password).toHaveAttribute('type', 'text');
+    await user.click(screen.getByRole('button', { name: 'Log in' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(password).toHaveAttribute('type', 'password');
+  });
+});
+
+describe('search in the top bar', () => {
+  it('opens the investors list with the words typed', async () => {
+    const searches: (string | null)[] = [];
+    mockApi({
+      'POST /api/v1/auth/refresh': { body: tokens() },
+      'GET /api/v1/me': { body: employeeMe },
+      'GET /api/v1/investors': ({ search }) => {
+        searches.push(search.get('q'));
+        return { body: { content: [], totalElements: 0 } };
+      },
+    });
+    const user = userEvent.setup();
+    openAt('/');
+    await user.type(await screen.findByRole('searchbox', { name: /Search investors/ }), 'Sunita{Enter}');
+    expect(await screen.findByPlaceholderText('Search name, customer no. or mobile')).toHaveValue('Sunita');
+    expect(searches).toEqual(['Sunita']);
+  });
+
+  it('is not shown to a user who cannot see investors', async () => {
+    mockApi({ 'POST /api/v1/auth/refresh': { body: tokens() }, 'GET /api/v1/me': { body: ownerMe } });
+    openAt('/');
+    expect(await screen.findByRole('navigation', { name: 'Main menu' })).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
   });
 });
 
@@ -96,8 +146,9 @@ describe('logout (AUTH-04)', () => {
     });
     const user = userEvent.setup();
     openAt('/');
-    await user.click(await screen.findByRole('button', { name: 'Log out' }));
-    expect(await screen.findByLabelText('Mobile or email')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'My account, Asha' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Log out' }));
+    expect(await screen.findByLabelText('Mobile number or email')).toBeInTheDocument();
     expect(calls.some((c) => c.path === '/api/v1/auth/logout')).toBe(true);
     expect(session.getAccessToken()).toBeNull();
   });

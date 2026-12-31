@@ -1,0 +1,79 @@
+/*
+ * THE ONE PLACE FOR COLOURS, FONT AND CORNERS.
+ *
+ * Every screen takes its look from the names below. To change a colour everywhere, change its value here, then
+ * rebuild the web app. Do not write colours in screens: `pnpm lint` stops hex and rgb colours elsewhere in src.
+ *
+ * Text must stay readable: keep at least 4.5:1 contrast between each "on-" colour and the colour it sits on.
+ */
+:root {
+  /* Brand: top bar, headings on cards, selected buttons */
+  --bh-brand: #5a1027;
+  --bh-brand-hover: #74203a;
+  --bh-on-brand: #ffffff;
+  --bh-on-brand-soft: #f7dde3;
+
+  /* Main action: yellow buttons, current menu, alert count */
+  --bh-action: #ffc233;
+  --bh-action-hover: #f9a825;
+  --bh-on-action: #5a1027;
+
+  /* Links to a record, and the ring around the focused control */
+  --bh-link: #a83a08;
+  --bh-focus: #c2410c;
+
+  /* Text */
+  --bh-text: #2b0a14;
+  --bh-text-soft: #6b4a52;
+  --bh-text-disabled: #8c7379;
+
+  /* Backgrounds */
+  --bh-page: #ffffff;
+  --bh-surface: #ffffff;
+  --bh-surface-soft: #f7f1f2;
+  --bh-table-head: #fbf7f8;
+  --bh-row-hover: #fff9ea;
+  --bh-menu-hover: #fff7e0;
+  --bh-menu-current: #fff0c7;
+
+  /* Lines */
+  --bh-line: #ebdde1;
+  --bh-line-soft: #f0e5e8;
+  --bh-line-input: #a98a92;
+  --bh-line-button: #c9aeb5;
+
+  /* Status: text colour and its background */
+  --bh-good: #1b6e45;
+  --bh-good-bg: #e3f3ea;
+  --bh-bad: #a61b1b;
+  --bh-bad-bg: #fde8e6;
+  --bh-soon: #7a4a00;
+  --bh-soon-bg: #fff0c7;
+  --bh-calm: #5a1027;
+  --bh-calm-bg: #f3eaec;
+
+  /* Second chart colour (the first is the brand colour) */
+  --bh-chart-2: #f28f16;
+
+  /* Login picture, from the outer petals to the centre */
+  --bh-flower-1: #c2410c;
+  --bh-flower-2: #d9560f;
+  --bh-flower-3: #e8720c;
+  --bh-flower-4: #f28f16;
+  --bh-flower-5: #f9a825;
+  --bh-flower-6: #ffc233;
+  --bh-flower-7: #ffd564;
+  --bh-flower-8: #f9a825;
+
+  /* Shadow under menus and pop-ups */
+  --bh-shadow: 0 12px 32px rgba(43, 10, 20, 0.24);
+
+  /* Font: Poppins covers English and Marathi (Devanagari) */
+  --bh-font: 'Poppins', 'Noto Sans Devanagari', system-ui, sans-serif;
+
+  /* Corners */
+  --bh-radius-input: 10px;
+  --bh-radius-card: 16px;
+  --bh-radius-button: 22px;
+  --bh-radius-tag: 6px;
+}

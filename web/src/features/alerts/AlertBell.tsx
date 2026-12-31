@@ -41,8 +41,8 @@ export function AlertBell() {
   return (
     <>
       <Tooltip title={count ? `${count} new alert${count === 1 ? '' : 's'}` : 'Alerts'}>
-        <IconButton aria-label={`Alerts, ${count} new`} onClick={(e) => setAnchor(e.currentTarget)}>
-          <Badge color="error" badgeContent={count} max={99}>
+        <IconButton color="inherit" aria-label={`Alerts, ${count} new`} onClick={(e) => setAnchor(e.currentTarget)}>
+          <Badge color="secondary" badgeContent={count} max={99}>
             <NotificationsIcon />
           </Badge>
         </IconButton>

@@ -6,7 +6,7 @@ import { afterEach } from 'vitest';
 // longer than Testing Library's default 1 s wait, which made the users/investors flows flaky.
 configure({ asyncUtilTimeout: 10000 });
 
-// jsdom has no matchMedia; behave like a desktop screen so the permanent side menu renders.
+// jsdom has no matchMedia; behave like a desktop screen so the top bar menu renders.
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: (query: string) => ({

@@ -1,0 +1,26 @@
+@import './tokens.css';
+
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bh-focus);
+  outline-offset: 2px;
+}
+
+/* Text boxes show focus on their border instead. */
+input:focus-visible,
+textarea:focus-visible,
+.MuiSelect-select:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

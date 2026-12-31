@@ -3,7 +3,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import { Box, Button, InputAdornment, Paper, TextField, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { DataGrid, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import { useAuth } from '../../app/auth';
 import { ErrorAlert } from '../../components/ErrorAlert';
@@ -29,10 +29,20 @@ export function InvestorsPage() {
   const phone = useMediaQuery(theme.breakpoints.down('sm'));
   const navigate = useNavigate();
   const notify = useNotify();
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
+  // The search box in the top bar opens this page with ?q=…; the key changes on every search, even the same words.
+  const { key: visit, search: query } = useLocation();
+  const asked = new URLSearchParams(query).get('q') ?? '';
+  const [lastVisit, setLastVisit] = useState(visit);
+  const [search, setSearch] = useState(asked);
+  const [q, setQ] = useState(asked);
   const [paging, setPaging] = useState<GridPaginationModel>({ page: 0, pageSize: 25 });
   const [creating, setCreating] = useState(false);
+  if (visit !== lastVisit) {
+    setLastVisit(visit);
+    setSearch(asked);
+    setQ(asked);
+    setPaging((p) => ({ ...p, page: 0 }));
+  }
   const investors = useInvestors(q, paging.page, paging.pageSize);
 
   // Search after typing stops for a moment.
@@ -92,7 +102,6 @@ export function InvestorsPage() {
           disableColumnSorting
           disableColumnFilter
           autoHeight
-          density="compact"
           onRowClick={({ row }) => navigate(`/investors/${row.id}`)}
           columnVisibilityModel={phone ? { nameMr: false, pan: false, createdAt: false } : {}}
           slots={{ noRowsOverlay: () => <Empty searching={Boolean(q)} canCreate={can('INVESTOR:CREATE')} onCreate={() => setCreating(true)} /> }}

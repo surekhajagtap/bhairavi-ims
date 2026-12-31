@@ -77,7 +77,6 @@ export function UsersPage() {
           columns={columns}
           loading={users.isPending}
           autoHeight
-          density="compact"
           checkboxSelection={canSetRights}
           isRowSelectable={({ row }) => selectable(row)}
           rowSelectionModel={selection}

@@ -115,7 +115,6 @@ export function InvestmentsPage() {
           disableColumnSorting
           disableColumnFilter
           autoHeight
-          density="compact"
           columnVisibilityModel={phone ? { type: false, payoutAmount: false, investDate: false } : {}}
           onRowClick={({ row }) => navigate(`/investments/${row.id}`)}
           slots={{
